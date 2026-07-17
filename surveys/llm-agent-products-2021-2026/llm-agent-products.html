@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Agent 产品演进调研报告（2021–2026）</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#fafaf9',primaryTextColor:'#1a1a19',primaryBorderColor:'#d4d4cf',lineColor:'#6b6b66',secondaryColor:'#f0efed',tertiaryColor:'#b45309'}});</script>
+<script src="./_shared/js/echarts.min.js"></script>
+<style>
+@font-face {
+  font-family: 'WorkSans';
+  src: url('./_shared/fonts/WorkSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'WorkSans';
+  src: url('./_shared/fonts/WorkSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'IBMPlexSerif';
+  src: url('./_shared/fonts/IBMPlexSerif-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'IBMPlexSerif';
+  src: url('./_shared/fonts/IBMPlexSerif-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'IBMPlexSerif';
+  src: url('./_shared/fonts/IBMPlexSerif-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'JetBrainsMono';
+  src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'JetBrainsMono';
+  src: url('./_shared/fonts/JetBrainsMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --bg: #fafaf9;
+  --bg2: #f0efed;
+  --ink: #1a1a19;
+  --muted: #6b6b66;
+  --rule: #d4d4cf;
+  --accent: #b45309;
+  --accent2: #0d9488;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'WorkSans', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Cover --- */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+  border-bottom: 1px solid var(--rule);
+}
+.cover-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 2rem;
+}
+.cover h1 {
+  font-family: 'IBMPlexSerif', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  max-width: 800px;
+  margin-bottom: 1.5rem;
+}
+.cover-sub {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 600px;
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+.cover-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cover-meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* --- Layout --- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 3rem 2rem 6rem;
+}
+
+/* --- TOC --- */
+.toc {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 2rem 2.5rem;
+  margin-bottom: 4rem;
+}
+.toc h2 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+.toc ol {
+  padding-left: 1.2rem;
+  counter-reset: toc-counter;
+  list-style: none;
+}
+.toc ol li {
+  counter-increment: toc-counter;
+  margin-bottom: 0.5rem;
+}
+.toc ol li::before {
+  content: counter(toc-counter) ".";
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 0.5rem;
+}
+.toc a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.toc a:hover {
+  text-decoration: underline;
+}
+
+/* --- Sections --- */
+.section {
+  margin-bottom: 3.5rem;
+}
+h2.section-title {
+  font-family: 'IBMPlexSerif', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--accent);
+  color: var(--ink);
+}
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2rem 0 0.8rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--accent2);
+}
+h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 1.5rem 0 0.5rem;
+}
+
+p {
+  margin-bottom: 1rem;
+}
+
+/* --- Key phrase highlight --- */
+strong.key {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* --- Lists --- */
+ul, ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+li {
+  margin-bottom: 0.4rem;
+}
+
+/* --- Timeline list --- */
+.timeline {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: timeline-counter;
+}
+.timeline li {
+  counter-increment: timeline-counter;
+  position: relative;
+  padding-left: 2.2rem;
+  margin-bottom: 0.7rem;
+  line-height: 1.65;
+}
+.timeline li::before {
+  content: counter(timeline-counter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  line-height: 1.6rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  font-family: 'JetBrainsMono', monospace;
+}
+.timeline .tl-date {
+  font-family: 'JetBrainsMono', monospace;
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.timeline .tl-ref {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+.timeline .tl-ref a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.timeline .tl-ref a:hover {
+  text-decoration: underline;
+}
+
+/* --- Callout --- */
+.callout {
+  background: var(--bg2);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+.callout-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+/* --- Tables --- */
+.table-wrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 600px;
+  margin: 1.5rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 600px;
+}
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+th {
+  background: var(--bg2);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border-bottom: 2px solid var(--rule);
+  white-space: nowrap;
+}
+td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+tr:last-child td {
+  border-bottom: none;
+}
+tr:hover td {
+  background: var(--bg2);
+}
+td.venue {
+  white-space: nowrap;
+  color: var(--accent2);
+  font-weight: 600;
+}
+
+/* --- Diagrams / Figures --- */
+.diagram {
+  margin: 2rem 0;
+  text-align: center;
+}
+.diagram img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.diagram figcaption,
+.chart-figure figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+.chart-figure {
+  margin: 2rem 0;
+}
+.chart-figure figcaption {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+  font-style: normal;
+}
+
+/* --- Figure grid --- */
+.figure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.figure-grid .diagram { margin: 0; }
+
+/* --- Citations --- */
+sup a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.75em;
+  font-weight: 600;
+}
+sup a:hover {
+  text-decoration: underline;
+}
+
+/* --- Footer / Sources --- */
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 3rem 2rem;
+  margin-top: 4rem;
+}
+footer .sources h2 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+footer .sources ol {
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+footer .sources li {
+  margin-bottom: 0.5rem;
+  overflow-wrap: break-word;
+  word-break: break-all;
+}
+footer .sources .src-title {
+  color: var(--ink);
+  word-break: normal;
+}
+footer .sources .src-url {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.82rem;
+  color: var(--accent);
+  word-break: break-all;
+}
+footer .sources a {
+  word-break: break-all;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .container { padding: 2rem 1.2rem 4rem; }
+  .table-wrap { min-width: 100%; }
+  table { min-width: 500px; }
+  .figure-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .cover h1 { font-size: 1.8rem; }
+  body { font-size: 15px; }
+}
+
+/* --- Mermaid override --- */
+.mermaid svg {
+  max-width: 100%;
+}
+
+/* --- Chart interaction hint --- */
+.chart-hint {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <div class="cover-label">Product Research &middot; 2021&ndash;2026</div>
+  <h1>LLM Agent 产品演进调研报告（2021&ndash;2026）</h1>
+  <p class="cover-sub">系统梳理 27 款代表性 LLM Agent 产品（通用对话、编程智能体、办公智能体）的版本迭代、技术演进与竞争格局，涵盖从代码补全到多智能体协作的完整发展路径</p>
+  <div class="cover-meta">
+    <span>覆盖产品: 27 款</span>
+    <span>时间范围: 2021.06 &ndash; 2026.07</span>
+    <span>更新: 2026年7月17日</span>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="container">
+
+<!-- TOC -->
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#ch1">引言与背景</a></li>
+    <li><a href="#ch2">通用对话 Agent（8 款产品）</a></li>
+    <li><a href="#ch3">编程智能体（13 款产品）</a></li>
+    <li><a href="#ch4">办公智能体（6 款产品）</a></li>
+    <li><a href="#ch5">跨产品对比分析与趋势</a></li>
+    <li><a href="#refs">参考文献</a></li>
+  </ol>
+</div>
+
+<!-- ===== Chapter 1 ===== -->
+<div class="section" id="ch1">
+  <h2 class="section-title">1. 引言与背景</h2>
+  <p>2021 年 6 月，GitHub Copilot 以技术预览形式首次亮相，标志着大语言模型（LLM）从实验室走向生产工具的开端。此后五年间，以 LLM 为核心引擎的智能体（Agent）产品经历了爆发式增长：从最初的<strong class="key">代码补全</strong>到<strong class="key">对话式助手</strong>，从<strong class="key">Agent 模式</strong>到<strong class="key">自主编程</strong>，再到如今的<strong class="key">多智能体协作</strong>平台，LLM Agent 产品形态的演进速度远超此前的任何软件范式。</p>
+  <p>本报告聚焦三类最具代表性的 LLM Agent 产品：<strong class="key">通用对话 Agent</strong>（8 款）、<strong class="key">编程智能体</strong>（13 款）和<strong class="key">办公智能体</strong>（6 款），共计 27 款产品，覆盖国际与国内主要厂商。通过梳理每个产品的关键版本时间线和技术演进要点，本报告试图描绘 2021&ndash;2026 年间 LLM Agent 产品生态的全景图。</p>
+  <p>调研方法上，本报告基于各产品官方博客、技术社区报道及第三方评测信息整理。所有引用均为公开可访问的网页链接，信息截至 2026 年 7 月 17 日。</p>
+
+  <div class="callout">
+    <div class="callout-title">报告范围说明</div>
+    <p>本报告覆盖的三类产品并非严格互斥。例如 Claude Code 既可视为编程智能体，又是 Claude 通用助手的技术延伸；TRAE Work 从编程 IDE 演进为办公平台。本报告按产品的主要定位进行分类，并在第 5 章进行跨类别分析。</p>
+  </div>
+</div>
+
+<!-- ===== Chapter 2 ===== -->
+<div class="section" id="ch2">
+  <h2 class="section-title">2. 通用对话 Agent</h2>
+  <p>通用对话 Agent 是 LLM 技术面向大众用户的第一入口，也是推动大模型普惠化最核心的产品形态。本章覆盖 8 款代表性产品：ChatGPT、Claude、Gemini、豆包、Kimi、DeepSeek、元宝和 MiniMax/海螺 AI。</p>
+
+  <!-- 2.1 ChatGPT -->
+  <h3 id="chatgpt">ChatGPT（OpenAI）</h3>
+  <p><strong>定位：</strong>全球首款面向大众的通用 AI 对话助手，引领大模型 C 端应用浪潮。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2022.11.30</span> &mdash; GPT-3.5 / ChatGPT 首发 &mdash; 基于 GPT-3.5 Turbo 的免费研究预览，支持多轮对话，上线 5 天用户破百万、2 个月破亿，成为史上增长最快的消费级应用。<span class="tl-ref"><a href="https://openai.com/blog/chatgpt">OpenAI Blog</a></span></li>
+    <li><span class="tl-date">2023.03.23</span> &mdash; GPT-4 / ChatGPT Plugins Beta &mdash; 发布 GPT-4 多模态模型（文本+图像输入），同时上线 Plugin 生态（Browsing、Code Interpreter、第三方插件），ChatGPT 从纯对话走向工具调用。<span class="tl-ref"><a href="https://openai.com/index/chatgpt-plugins">OpenAI Blog: Plugins</a></span></li>
+    <li><span class="tl-date">2023.06.13</span> &mdash; Function Calling &mdash; 为 gpt-4-0613 / gpt-3.5-turbo-0613 增加结构化函数调用能力，模型可智能输出 JSON 对象调用外部函数，大幅提升开发者集成效率。<span class="tl-ref"><a href="https://openai.com/blog/function-calling-and-other-api-updates">OpenAI Blog: Function Calling</a></span></li>
+    <li><span class="tl-date">2023.11.06</span> &mdash; GPT-4 Turbo / DevDay &mdash; 上下文窗口扩展至 128K tokens，训练数据截至 2023 年 4 月，推理更快、价格更低；同时发布 Custom GPTs（用户可自定义 GPT 助手）。<span class="tl-ref"><a href="https://openai.com/index/new-models-and-developer-products-announced-at-devday">OpenAI Blog: DevDay</a></span></li>
+    <li><span class="tl-date">2024.01.10</span> &mdash; GPT Store 上线 &mdash; 用户创建的自定义 GPT 可在商店中发布和分享，按类别浏览热门 GPT。<span class="tl-ref"><a href="https://openai.com/index/introducing-the-gpt-store">OpenAI Blog: GPT Store</a></span></li>
+    <li><span class="tl-date">2024.05.13</span> &mdash; GPT-4o（Omni）发布 &mdash; 首个统一多模态模型，原生处理文本、图像、音频、视频，实现极低延迟实时交互；语音对话可感知情绪与语调。<span class="tl-ref"><a href="https://openai.com/index/hello-gpt-4o">OpenAI Blog: GPT-4o</a></span></li>
+    <li><span class="tl-date">2024.09.12</span> &mdash; o1-preview / o1-mini 发布 &mdash; OpenAI 首款推理模型系列，在科学、编程、数学等复杂任务上通过"深度思考"大幅超越 GPT-4o。<span class="tl-ref"><a href="https://help.openai.com/en/articles/9624314-model-release-notes">OpenAI Model Release Notes</a></span></li>
+    <li><span class="tl-date">2025.01.31</span> &mdash; o3-mini 发布 &mdash; 首个支持 Function Calling 和 Structured Outputs 的小型推理模型，Plus/Team 用户每日限额 150 条。<span class="tl-ref"><a href="https://openai.com/index/o3-mini">OpenAI Blog: o3-mini</a></span></li>
+    <li><span class="tl-date">2025.04.16</span> &mdash; o3 GA / o4-mini &mdash; o3 正式发布成为最强推理模型，o4-mini 作为高效推理替代；6 月推出 o3-pro（更长思考、更高可靠性）。<span class="tl-ref"><a href="https://openai.com/index/o3">OpenAI Blog: o3</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; GPT-4.1 发布 &mdash; 上下文窗口扩展至 1M tokens，专注代码和长文档处理。<span class="tl-ref"><a href="https://openai.com/index/gpt-4-1/">OpenAI Blog: GPT-4.1</a></span></li>
+    <li><span class="tl-date">2026.05</span> &mdash; GPT-5.4 mini 等新模型持续迭代 &mdash; 截至 2026 年 7 月，o3 已进入退役流程。<span class="tl-ref"><a href="https://help.openai.com/en/articles/9624314-model-release-notes">OpenAI Model Release Notes</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>ChatGPT 的技术演进呈现三条主线：一是<strong class="key">基座模型</strong>从 Dense 架构（GPT-3.5/4）到统一多模态（GPT-4o），再到专门的推理链模型（o1/o3 系列）；二是<strong class="key">工具链</strong>从 Plugin 模式（2023 年初）演进到 Function Calling 标准化（2023 年中），再到 GPT Store 生态（2024 年初）；三是<strong class="key">交互模式</strong>从纯文本对话到多模态实时交互（GPT-4o），再到"快思考/深思考"可切换的双轨架构（o 系列推理模型与 GPT-4.1 互补）。截至 2026 年中，OpenAI 已形成涵盖通用对话、推理、代码的完整模型矩阵。</p>
+
+  <!-- 2.2 Claude -->
+  <h3 id="claude">Claude（Anthropic）</h3>
+  <p><strong>定位：</strong>以安全性和可靠性为核心竞争力的通用 AI 助手，引领"宪法 AI"与 Agentic Coding 方向。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.03</span> &mdash; Claude 1.0 早期访问 &mdash; 首次公开，基于 Constitutional AI 训练，支持 9K 上下文，强调安全对齐。<span class="tl-ref"><a href="https://www.anthropic.com/news">Anthropic News</a></span></li>
+    <li><span class="tl-date">2023.07.11</span> &mdash; Claude 2 &mdash; 上下文窗口扩展至 100K，面向公众开放 claude.ai，编码、数学和推理能力大幅提升。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-2">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2023.11</span> &mdash; Claude 2.1 &mdash; 引入系统提示词和 200K 上下文窗口，降低幻觉率。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-2-1">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2024.03.04</span> &mdash; Claude 3 系列（Haiku/Sonnet/Opus）&mdash; 三层模型体系，全面多模态（文本+图像输入），Opus 在多个基准测试中超越 GPT-4。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-3-family">Anthropic Blog: Claude 3</a></span></li>
+    <li><span class="tl-date">2024.06.20</span> &mdash; Claude 3.5 Sonnet &mdash; 代码能力跃升，SWE-bench 得分大幅提高，同时发布 Artifacts 功能（在对话中实时渲染代码/文档/图表）。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-3-5-sonnet">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2024.10.22</span> &mdash; Claude 3.5 Sonnet 升级 + Computer Use &mdash; Sonnet 性能进一步提升；Computer Use 让 Claude 能操控电脑（移动光标、点击、输入文本）。<span class="tl-ref"><a href="https://www.anthropic.com/news/3-5-models-and-computer-use">Anthropic Blog: Computer Use</a></span></li>
+    <li><span class="tl-date">2025.02.24</span> &mdash; Claude 3.7 Sonnet + Claude Code &mdash; 首款混合推理模型（Hybrid Reasoning），支持 Extended Thinking 模式；Claude Code 作为 Agentic Coding 工具发布。<span class="tl-ref"><a href="https://www.anthropic.com/news">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2025.05.22</span> &mdash; Claude 4（Opus 4 + Sonnet 4）&mdash; 新一代旗舰，Opus 4 成为当时最强编程模型，支持混合推理模式；Claude Code 进入主流。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-4">Anthropic Blog: Claude 4</a></span></li>
+    <li><span class="tl-date">2025.08.06</span> &mdash; Claude Opus 4.1 &mdash; 性能微调优化，持续强化长任务和 Agent 工作流表现。<span class="tl-ref"><a href="https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf">Anthropic System Card</a></span></li>
+    <li><span class="tl-date">2026.02.17</span> &mdash; Claude Sonnet 4（新世代）&mdash; 持续迭代，Claude 平台逐步推出 Fable 5、Mythos 5 等新模型系列。<span class="tl-ref"><a href="https://www.anthropic.com/transparency">Anthropic Transparency Hub</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>Anthropic 的技术路线以 <strong class="key">Constitutional AI</strong> 和<strong class="key">安全对齐</strong>为根基，模型演进从单层架构（Claude 2）到三层体系（Haiku/Sonnet/Opus），再收敛到混合推理（Claude 3.7 起支持 Extended Thinking）。<strong class="key">产品创新</strong>方面，Artifacts 首创对话内实时渲染、Computer Use 开启 AI 操作电脑范式、Claude Code 定义了 Agentic Coding 工具标准。Claude 4 系列标志着从"对话助手"向"Agent 引擎"的转型。</p>
+
+  <!-- 2.3 Gemini -->
+  <h3 id="gemini">Gemini（Google DeepMind）</h3>
+  <p><strong>定位：</strong>Google 的多模态原生 AI 模型系列，覆盖搜索、Workspace、Android 等全产品矩阵。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.12.06</span> &mdash; Gemini 1.0（Ultra/Pro/Nano）&mdash; 首个原生多模态模型，支持文本、图像、音频、视频输入；Nano 可在移动端运行；Ultra 定位最强旗舰。<span class="tl-ref"><a href="https://blog.google/technology/ai/google-gemini-ai/">Google Blog</a></span></li>
+    <li><span class="tl-date">2024.02</span> &mdash; Gemini 1.5 Pro &mdash; 上下文窗口扩展至 1M tokens（约 100 万），刷新行业纪录，支持长视频、完整代码库分析。<span class="tl-ref"><a href="https://blog.google/technology/gemini/gemini-1-5/">Google Blog: Gemini 1.5</a></span></li>
+    <li><span class="tl-date">2024.05</span> &mdash; Gemini 1.5 Flash &mdash; 1.5 Pro 的高效轻量版，更低延迟和成本，面向大规模部署。<span class="tl-ref"><a href="https://blog.google/products/gemini/gemini-15-flash/">Google Blog</a></span></li>
+    <li><span class="tl-date">2024.12.11</span> &mdash; Gemini 2.0 Flash（实验版）&mdash; 面向 Agent 时代设计，原生支持多模态输出（文本+图片+TTS），低延迟高性能；同期公布 Project Astra、Project Mariner（浏览器 Agent）、Jules（编程 Agent）。<span class="tl-ref"><a href="https://blog.google/technology/google-deepmind/google-gemini-ai-update-december-2024/">Google Blog: Gemini 2.0</a></span></li>
+    <li><span class="tl-date">2024.12.19</span> &mdash; Gemini 2.0 Flash Thinking &mdash; 实验性推理增强版，支持深度推理。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/gemini/revisions/6">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.03.25</span> &mdash; Gemini 2.5 Pro &mdash; 新一代"思考模型"（Thinking Model），支持推理预算控制，在 LMArena 排名第一，代码和数学能力大幅领先。<span class="tl-ref"><a href="https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/">Google Blog: Gemini 2.5</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; Gemini 2.5 Flash &mdash; 可配置推理预算的轻量思考模型。<span class="tl-ref"><a href="https://blog.google/technology/google-deepmind/google-gemini-updates-io-2025/">Google Blog: Gemini 2.5 Updates</a></span></li>
+    <li><span class="tl-date">2025.12.17</span> &mdash; Gemini 3 Flash &mdash; 1M 上下文 + 可控推理预算，性价比定位。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/gemini_3_flash">AI Wiki: Gemini 3 Flash</a></span></li>
+    <li><span class="tl-date">2026.05.20</span> &mdash; Gemini 3.5 系列 / Gemini Omni（全模态世界模型）&mdash; Google I/O 发布 Gemini 3.5 系列，Gemini Omni 为全模态世界模型。<span class="tl-ref"><a href="https://m.baike.com/wiki/Gemini/7309807008956743706">百度百科</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>Google Gemini 的演进核心围绕<strong class="key">多模态原生</strong>和<strong class="key">Agent 化</strong>两大方向。从 1.0 的原生多模态输入，到 1.5 的百万级超长上下文，再到 2.0 的原生多模态输出和 Project Mariner 等 Agent 原型，Google 将 Gemini 定位为"Agent 时代的基础模型"。2.5 系列引入可配置推理预算的"思考模式"，3.5 系列进一步迈向全模态世界模型（Gemini Omni），自研 TPU v8 芯片提供算力支撑。Gemini 的差异化优势在于与 Google 全产品矩阵（搜索、Android、Workspace、Cloud）的深度整合。</p>
+
+  <!-- 2.4 豆包 -->
+  <h3 id="doubao">豆包（字节跳动 / 火山引擎）</h3>
+  <p><strong>定位：</strong>字节跳动旗下国民级全模态 AI 助手，以极致低价和免费策略推动大模型普惠化。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.08</span> &mdash; 豆包 1.0 首发上线 &mdash; 基于字节自研"云雀"大模型，聚焦中文流畅对话和基础文案创作，基础能力永久免费、无对话次数限制，上线首月日活突破百万。<span class="tl-ref"><a href="https://blog.51cto.com/u_16213596/14570150">51CTO 博客</a></span></li>
+    <li><span class="tl-date">2023.06.28</span> &mdash; 火山方舟 MaaS 平台发布 &mdash; 面向企业提供模型精调、评测、推理等全方位服务。<span class="tl-ref"><a href="https://m.baike.com/wiki/火山引擎/23312793">火山引擎百科</a></span></li>
+    <li><span class="tl-date">2024.05.15</span> &mdash; 豆包大模型正式发布（FORCE 原动力大会）&mdash; 正式商业化，Doubao-pro-32k 推理价格仅 0.8 元/百万 tokens，比同期市场同类模型便宜约 150 倍；推出"扣子（Coze）"应用开发平台。<span class="tl-ref"><a href="http://www1.xinhuanet.com/tech/20240515/0cbd896c16e14a398c26f4195a360410/c.html">新华网</a></span></li>
+    <li><span class="tl-date">2024.07</span> &mdash; 日均 Tokens 使用量突破 5000 亿。<span class="tl-ref"><a href="https://prompt.cn/sites/9352.html">PROMPT</a></span></li>
+    <li><span class="tl-date">2024.09</span> &mdash; 豆包视频生成模型（PixelDance、Seaweed）&mdash; 进军视频生成领域。<span class="tl-ref"><a href="https://prompt.cn/sites/9352.html">PROMPT</a></span></li>
+    <li><span class="tl-date">2024.12</span> &mdash; 豆包大模型 1.5 发布 &mdash; 综合得分优于 GPT-4o，继续保持低价策略。<span class="tl-ref"><a href="https://www.icviews.cn/semiCommunity/postDetail/8253">ICViews</a></span></li>
+    <li><span class="tl-date">2025.03.11</span> &mdash; 豆包大模型 1.5 系列全面上线火山方舟 &mdash; 含 Pro、Lite、Vision-Pro、Real-Time-Voice-Pro 等细分模型。<span class="tl-ref"><a href="https://www.aitop100.cn/tools/detail/1802.html">AITOP100</a></span></li>
+    <li><span class="tl-date">2025.12.18</span> &mdash; 豆包大模型 1.8 &mdash; 首个面向多模态 Agent 场景定向优化版本，工具调用成功率提升至 92%。<span class="tl-ref"><a href="https://post.m.smzdm.com/p/arz2lmwx/">什么值得买</a></span></li>
+    <li><span class="tl-date">2026.02.14</span> &mdash; 豆包大模型 2.0 发布（FORCE 原动力大会）&mdash; 全模态能力大幅升级，多模态 Agent 能力进一步增强。<span class="tl-ref"><a href="https://m.pcd.com.cn/laptop/202602/110559.html">智能日报</a></span></li>
+    <li><span class="tl-date">2026 年中</span> &mdash; 持续更新 Seedance 2.0 视频模型、Seedream 5.0 图片模型。<span class="tl-ref"><a href="https://www.aitop100.cn/tools/detail/1802.html">AITOP100</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>豆包的技术路线以<strong class="key">极致性价比</strong>和<strong class="key">全模态覆盖</strong>为核心。从云雀大模型到独立豆包品牌，字节跳动通过 MoE 架构优化训练推理效率，实现"同性能最低价"的市场定位。2025 年起重点转向多模态 Agent 方向，工具调用、三维空间感知等能力显著提升。豆包从对话助手扩展为"对话+应用开发（扣子）+视频生成+图片生成"的全模态 AI 平台。</p>
+
+  <!-- 2.5 Kimi -->
+  <h3 id="kimi">Kimi（月之暗面 Moonshot AI）</h3>
+  <p><strong>定位：</strong>以超长上下文和推理能力见长的国产 AI 助手，引领开源大模型新范式。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.10</span> &mdash; Kimi Chatbot 首发 &mdash; 基于 moonshot-v1-8k 模型，千亿参数规模，支持 8K 上下文，验证法律、学术、金融核心场景。<span class="tl-ref"><a href="https://kimi-zh.com/about.html">Kimi 官网</a></span></li>
+    <li><span class="tl-date">2023.12</span> &mdash; moonshot-v1-32K &mdash; 上下文扩展至 32K。<span class="tl-ref"><a href="https://blog.csdn.net/victory0431/article/details/161165745">CSDN</a></span></li>
+    <li><span class="tl-date">2024.03</span> &mdash; Kimi 突破 200 万字上下文 &mdash; 以"无损长上下文"能力在百模大战中迅速突围，成为现象级产品。<span class="tl-ref"><a href="https://m.vzkoo.com/read/1084713730970001d1220caaf4b1.html">未来智库</a></span></li>
+    <li><span class="tl-date">2025.01.20</span> &mdash; Kimi K1.5 &mdash; 多模态推理模型，引入基于强化学习的推理能力（long-CoT），128K 上下文，推理能力比肩 OpenAI o1。<span class="tl-ref"><a href="https://arxiv.org/abs/2501.12599">arXiv:2501.12599</a></span></li>
+    <li><span class="tl-date">2025.07.11</span> &mdash; Kimi K2 &mdash; 万亿参数 MoE 架构，总参数量 1.04T、每次推理激活 32B，以 Apache 2.0 协议开源。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/kimi/revisions/4">AI Wiki: Kimi</a></span></li>
+    <li><span class="tl-date">2025.09</span> &mdash; Kimi K2-Instruct-0905 &mdash; SWE-bench Verified 达 69.2%。<span class="tl-ref"><a href="https://kimi-k2.org/blog/23-kimi-k2-6-code-preview">Kimi K2 Blog</a></span></li>
+    <li><span class="tl-date">2025.10&ndash;12</span> &mdash; K2.5 / K2.6 系列 &mdash; 持续迭代代码和 Agent 能力。<span class="tl-ref"><a href="https://kimi-k2.org/zh/blog/23-kimi-k2-6-code-preview">Kimi K2 Blog</a></span></li>
+    <li><span class="tl-date">2026.07.16</span> &mdash; Kimi K3 &mdash; 最新一代模型，2800 亿参数。<span class="tl-ref"><a href="https://www.store.datalearner.com/ai-organizations/Moonshot-AI">DataLearner</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>Kimi 的技术基因源自创始团队杨植麟在 Transformer-XL 和 XLNet 上的长上下文研究积累。早期以"200 万字无损长上下文"这一杀手级功能突围，后续演进呈现两条主线：一是<strong class="key">推理能力</strong>从基础对话到强化学习驱动的长链推理（K1.5），再到万亿参数 MoE 开源模型（K2）；二是<strong class="key">Agent 能力</strong>从长文本分析到代码生成、工具调用和通用 Agent 工作流。K2 系列以 Apache 2.0 开源，标志着国产大模型从"闭源追赶"到"开源引领"的策略转变。</p>
+
+  <!-- 2.6 DeepSeek -->
+  <h3 id="deepseek">DeepSeek（深度求索）</h3>
+  <p><strong>定位：</strong>以极致开源和推理能力震撼全球的中国 AI 公司，以极低训练成本挑战闭源巨头。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2024.01.05</span> &mdash; DeepSeek LLM &mdash; 67B Dense 基座模型首次开源。<span class="tl-ref"><a href="https://blog.csdn.net/weixin_60896526/article/details/159998755">CSDN</a></span></li>
+    <li><span class="tl-date">2024.01.11</span> &mdash; DeepSeekMoE &mdash; 首个 MoE 架构模型，验证稀疏激活路线。<span class="tl-ref"><a href="https://blog.csdn.net/weixin_60896526/article/details/159998755">CSDN</a></span></li>
+    <li><span class="tl-date">2024.05.07</span> &mdash; DeepSeek-V2 &mdash; 多头潜在注意力（MLA）+ MoE 架构，总参数 236B / 激活 21B，推理成本大幅降低。<span class="tl-ref"><a href="https://arxiv.org/abs/2405.04434">arXiv:2405.04434</a></span></li>
+    <li><span class="tl-date">2024.12.26</span> &mdash; DeepSeek-V3 &mdash; 671B 总参数 / 37B 激活参数，开源发布，训练成本仅约 557 万美元，性能逼近顶尖闭源模型，引发全球震动。<span class="tl-ref"><a href="https://api-docs.deepseek.com/zh-cn/updates/">DeepSeek 官方</a></span></li>
+    <li><span class="tl-date">2025.01.20</span> &mdash; DeepSeek-R1 &mdash; 基于 V3 的推理模型，671B 参数 / 128K 上下文，通过 GRPO 强化学习涌现推理能力，性能比肩 OpenAI o1，开源发布。<span class="tl-ref"><a href="https://api-docs.deepseek.com/zh-cn/updates/">DeepSeek 官方</a></span></li>
+    <li><span class="tl-date">2025.05.28</span> &mdash; DeepSeek-R1-0528 &mdash; 推理能力增强的迭代版本。<span class="tl-ref"><a href="https://www.techtarget.com/WhatIs/feature/DeepSeek-explained-Everything-you-need-to-know">TechTarget</a></span></li>
+    <li><span class="tl-date">2025.09.29</span> &mdash; DeepSeek-V3.2-Exp &mdash; 实验性版本。<span class="tl-ref"><a href="https://m.baike.com/wiki/DeepSeek%20V3/7463398059143397417">百度百科</a></span></li>
+    <li><span class="tl-date">2025.12.01</span> &mdash; DeepSeek-V3.2 正式版 + V3.2-Speciale。<span class="tl-ref"><a href="https://m.baike.com/wiki/DeepSeek%20V3/7463398059143397417">百度百科</a></span></li>
+    <li><span class="tl-date">2026.04.24</span> &mdash; DeepSeek-V4 &mdash; 1.6T 总参数 / 49B 激活，百万级上下文，Agent 能力、世界知识和推理性能全面突破，MIT 许可证开源，支持华为昇腾芯片。<span class="tl-ref"><a href="https://m.ithome.com/html/942955.htm">IT之家</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>DeepSeek 的技术路线以<strong class="key">开源</strong>和<strong class="key">训练效率</strong>为核心标签。从 Dense（LLM）到 MoE（V2/V3），V3 以极低训练成本（约 557 万美元）逼近闭源顶尖模型，引发全球关注。R1 系列通过 GRPO 强化学习在推理任务上比肩 o1，开创了"低成本强推理"范式。V4 迈入百万上下文时代，总参数达 1.6T，MoE 架构进一步优化激活效率，并适配华为昇腾国产算力。</p>
+
+  <!-- 2.7 元宝 -->
+  <h3 id="yuanbao">元宝（腾讯）</h3>
+  <p><strong>定位：</strong>基于腾讯混元大模型的 AI 助手，以"多模型融合"策略整合生态内外能力。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2024.04.25</span> &mdash; 混元大模型升级 &mdash; 新增 hunyuan-lite 版本，输入扩展至 30K tokens。<span class="tl-ref"><a href="https://cloud.tencent.com/document/product/1729/97765">腾讯云文档</a></span></li>
+    <li><span class="tl-date">2024.05.30</span> &mdash; 腾讯元宝正式上线 &mdash; 基于混元大模型，提供 AI 搜索、总结、写作等核心能力，支持多格式文档解析，新增口语陪练、个人智能体创建。<span class="tl-ref"><a href="https://www.peopleapp.com/column/30045109741-500005449473">人民日报</a></span></li>
+    <li><span class="tl-date">2024.11.14</span> &mdash; 元宝 2.0 &mdash; 基于新一代混元 Turbo 大模型，训练推理效率提高一倍，支持任意长宽比及最高 7K 分辨率图片理解。<span class="tl-ref"><a href="https://www.ithome.com/0/810/540.htm">IT之家</a></span></li>
+    <li><span class="tl-date">2024.12</span> &mdash; 混元大模型视频生成能力上线。<span class="tl-ref"><a href="http://broadcast.hczyw.com/2024/1203/32774.html">慧聪广电网</a></span></li>
+    <li><span class="tl-date">2025.02</span> &mdash; 元宝接入 DeepSeek-R1 671B 满血版 + 混元 T1 双核驱动 &mdash; 用户可在对话框内切换快问快答/深度推理模式，整合微信公众号、视频号等腾讯生态信息源。<span class="tl-ref"><a href="https://blog.csdn.net/sd7o95o/article/details/146315016">CSDN</a></span></li>
+    <li><span class="tl-date">2025.03</span> &mdash; 推出电脑客户端，苹果商店下载榜第一，月活 0.42 亿，位列 AI 应用第三。<span class="tl-ref"><a href="https://m.baike.com/wiki/腾讯元宝/7374680884820623372">百度百科</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; 混元 HY 2.0 发布，元宝率先接入 &mdash; 同时接入混元 HY 2.0 与 DeepSeek V3.2，用户可在同一对话框切换模型。<span class="tl-ref"><a href="http://news.qq.com/rain/a/20251205A071OV00">腾讯新闻</a></span></li>
+    <li><span class="tl-date">2026.04.23</span> &mdash; 混元 Hy3 preview 发布 &mdash; MoE 架构，总参数 2950B / 激活 21B，256K 上下文，在复杂推理和 Agent 能力上质变。<span class="tl-ref"><a href="https://www.tencent.com.cn/zh-cn/articles/2202320.html">腾讯官方</a></span></li>
+    <li><span class="tl-date">2026.07.06</span> &mdash; 混元 Hy3 正式发布 &mdash; Agent 能力显著提升，元宝同步上线 Agent 功能。<span class="tl-ref"><a href="https://www.nfnews.com/content/5385gXm46B.html">南方都市报</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>腾讯元宝的核心策略是<strong class="key">多模型融合</strong>和<strong class="key">生态整合</strong>。一方面自研混元大模型持续迭代（Turbo -> HY 2.0 -> Hy3），MoE 架构从 2950B 总参数起步，Agent 能力逐步增强；另一方面积极接入 DeepSeek R1/V3.2 等外部模型，让用户在同一对话框内灵活切换。元宝的独特优势在于与腾讯生态（微信、QQ、腾讯文档、腾讯会议等 900+ 内部应用）的深度融合。</p>
+
+  <!-- 2.8 MiniMax -->
+  <h3 id="minimax">MiniMax / 海螺 AI（MiniMax 稀宇科技）</h3>
+  <p><strong>定位：</strong>全模态 AI 原生平台，覆盖对话、视频生成、语音合成、角色社交等多个垂直领域。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.05</span> &mdash; 文本模型 ABAB 5.5 发布 &mdash; 16K 上下文窗口，早期 API 客户开始接入。<span class="tl-ref"><a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0109/11985589/sehk25122100319.pdf">MiniMax IPO 招股书</a></span></li>
+    <li><span class="tl-date">2023.06</span> &mdash; Talkie 发布 &mdash; AI 原生角色社交平台，主打海外市场。<span class="tl-ref"><a href="http://m.microbell.com/wap_detail.aspx?id=c9d04657f0119c7fb17a9895db48778b">申万宏源研报</a></span></li>
+    <li><span class="tl-date">2023.08</span> &mdash; ABAB 5 发布 &mdash; 对话助手和生产力工具基座。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/MiniMax">AI Wiki</a></span></li>
+    <li><span class="tl-date">2023.11</span> &mdash; MiniMax-Speech-01 语音模型发布。<span class="tl-ref"><a href="http://m.microbell.com/wap_detail.aspx?id=c9d04657f0119c7fb17a9895db48778b">申万宏源研报</a></span></li>
+    <li><span class="tl-date">2024.01</span> &mdash; ABAB 6 发布 &mdash; 万亿参数 MoE 架构，性能对标 GPT-4。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/MiniMax">AI Wiki</a></span></li>
+    <li><span class="tl-date">2024.08</span> &mdash; 海螺 AI（Hailuo AI）发布 &mdash; 视觉生成平台，主打视频生成，对标 Sora。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/hailuo/revisions/3">AI Wiki: Hailuo</a></span></li>
+    <li><span class="tl-date">2025.01.15</span> &mdash; MiniMax-01（Text-01 + VL-01）发布 &mdash; 456B 参数 MoE 架构，Lightning Attention 支持 4M 上下文窗口，开源。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/minimax/revisions/3">AI Wiki: MiniMax</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; Speech-02 发布 &mdash; 支持 32 种语言，99% 声音相似度。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/minimax/revisions/3">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.06.18</span> &mdash; Hailuo 02 发布 &mdash; 视频生成架构重大升级，引入 NCR 架构，效率提升 2.5 倍。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/hailuo/revisions/3">AI Wiki: Hailuo</a></span></li>
+    <li><span class="tl-date">2025.10.27</span> &mdash; MiniMax M2 + Hailuo 02 发布 &mdash; M2 专为编码和 Agent 工作流设计，在 OpenRouter 上日消耗超 50B tokens，Hugging Face 全球趋势榜第一。<span class="tl-ref"><a href="https://platform.minimaxi.com/docs/release-notes/models">MiniMax 官方</a></span></li>
+    <li><span class="tl-date">2026.01</span> &mdash; Music-2.5（音乐生成）、Speech-2.8（语音合成）持续更新。<span class="tl-ref"><a href="https://platform.minimaxi.com/docs/release-notes/models">MiniMax 开放平台</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>MiniMax 的独特之处在于<strong class="key">全模态原生</strong>布局，从文本（ABAB -> MiniMax-01 -> M 系列）到语音（Speech-01/02/2.8）到视频（Hailuo 01/02/2.3）到音乐（Music-2.5），形成了完整的 AI 内容生成矩阵。语言模型从万亿参数闭源（ABAB 6）到 456B 开源 4M 上下文（MiniMax-01），再到 M 系列推理模型（M1/M2/M2.1），聚焦编码和 Agent 能力。MiniMax 于 2025 年底向港交所递交 IPO 招股书。</p>
+
+  <!-- 通用对话 Agent 对比表 -->
+  <h4>通用对话 Agent 对比总览</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>维度</th><th>ChatGPT</th><th>Claude</th><th>Gemini</th><th>豆包</th><th>Kimi</th><th>DeepSeek</th><th>元宝</th><th>MiniMax</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>首发时间</strong></td><td>2022.11</td><td>2023.03</td><td>2023.12</td><td>2023.08</td><td>2023.10</td><td>2024.01</td><td>2024.05</td><td>2023.05</td></tr>
+        <tr><td><strong>核心标签</strong></td><td>全能先驱</td><td>安全 Agent</td><td>多模态生态</td><td>极致普惠</td><td>超长上下文</td><td>开源标杆</td><td>多模型融合</td><td>全模态原生</td></tr>
+        <tr><td><strong>开源策略</strong></td><td>闭源</td><td>闭源</td><td>闭源</td><td>闭源</td><td>K2 起开源</td><td>全面开源</td><td>闭源</td><td>01 起开源</td></tr>
+        <tr><td><strong>Agent 能力</strong></td><td>Plugin->GPTs</td><td>Computer Use</td><td>Mariner/Astra</td><td>多模态 Agent</td><td>K2 Agent</td><td>V4 Agent</td><td>Hy3 Agent</td><td>M2 Agent</td></tr>
+        <tr><td><strong>2026 最新</strong></td><td>GPT-5.4 系列</td><td>Claude 5 系列</td><td>Gemini 3.5/Omni</td><td>豆包 2.0</td><td>Kimi K3</td><td>DeepSeek V4</td><td>混元 Hy3</td><td>M2.1/Hailuo 2.3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Chapter 3 ===== -->
+<div class="section" id="ch3">
+  <h2 class="section-title">3. 编程智能体</h2>
+  <p>编程智能体是 LLM Agent 技术落地最深、商业化最成熟的领域。从 2021 年 GitHub Copilot 开启代码补全时代，到 2025 年 Agent 模式成为标配，再到 2026 年多智能体协作平台涌现，编程智能体的形态演变集中反映了整个 LLM Agent 领域的技术进步。本章覆盖 13 款产品。</p>
+
+  <!-- 3.1 GitHub Copilot -->
+  <h3 id="copilot">GitHub Copilot（Microsoft/GitHub）</h3>
+  <p><strong>定位：</strong>全球最广泛采用的 AI 编程助手，从代码补全进化为多模型智能体平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2021.06</span> &mdash; Copilot 技术预览 &mdash; 基于 OpenAI Codex 模型的代码自动补全工具，以内测形式向少量开发者开放。<span class="tl-ref"><a href="https://github.blog/2021-06-29-github-copilot-ai-pair-programmer-new-developer-research/">GitHub Blog</a></span></li>
+    <li><span class="tl-date">2022.06</span> &mdash; Copilot 正式 GA（General Availability）&mdash; 个人版 10 美元/月，商业版 19 美元/人/月。<span class="tl-ref"><a href="https://github.blog/2022-06-21-github-copilot-is-generally-available-to-all-developers/">GitHub Blog</a></span></li>
+    <li><span class="tl-date">2023.03</span> &mdash; Copilot X 愿景发布 &mdash; 基于 GPT-4，提出 Chat、Voice、PR 自动描述、CLI、Docs 等全开发生命周期 AI 助手愿景。<span class="tl-ref"><a href="https://github.blog/2023-03-22-github-copilot-x-the-ai-powered-developer-experience/">GitHub Blog</a></span></li>
+    <li><span class="tl-date">2023.12</span> &mdash; Copilot Chat 正式 GA &mdash; 在 VS Code 和 Visual Studio 中提供 ChatGPT 式的对话式编程体验。<span class="tl-ref"><a href="https://siliconangle.com/2023/12/29/github-copilot-chat-launches-general-availability/">SiliconAngle</a></span></li>
+    <li><span class="tl-date">2024.04</span> &mdash; Copilot Workspace 技术预览 &mdash; 面向 Issue 的"从想法到代码"自然语言编程环境。<span class="tl-ref"><a href="https://githubnext.com/">GitHub Next</a></span></li>
+    <li><span class="tl-date">2024.11</span> &mdash; Copilot 多模型支持 &mdash; 除 GPT 系列外，开始集成 Anthropic Claude 和 Google Gemini 模型。<span class="tl-ref"><a href="https://github.blog/">GitHub Blog</a></span></li>
+    <li><span class="tl-date">2025.02</span> &mdash; Agent Mode 预览 &mdash; Copilot 可在 VS Code 中自主操作：跨文件读取/编辑、执行终端命令、运行测试、循环迭代直到任务完成。<span class="tl-ref"><a href="https://github.blog/changelog/2025-02-24-copilot-agent-mode-in-vs-code-stable/">GitHub Blog Changelog</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; Agent Mode 正式 GA &mdash; 用户突破 1500 万，同比增长 4 倍以上。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/github_copilot">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.05</span> &mdash; 云端 Coding Agent 发布 &mdash; 在 Microsoft Build 2025 上发布异步编码智能体，集成 GitHub Actions，自动创建 Draft PR。<span class="tl-ref"><a href="https://github.blog/2025-05-20-github-copilot-meet-the-new-coding-agent/">GitHub Blog</a></span></li>
+    <li><span class="tl-date">2026.01</span> &mdash; Copilot 深度集成 GitHub.com &mdash; Agent 能力扩展至 PR Review、Code Search 和 GitHub Actions，形成完整的 Agentic DevOps 循环。<span class="tl-ref"><a href="https://www.ideaplan.io/case-studies/github-copilot-ai-adoption">IdeaPlan</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从 OpenAI Codex 单一模型的代码补全，到 GPT-4 驱动的多模态对话（Copilot X），再到多模型架构（GPT/Claude/Gemini）+ MCP 协议的智能体模式。核心技术路线从"下一个 token 预测"演变为"RAG + Agent Loop + 沙箱执行"，并在 2025 年实现了从 IDE 侧栏到云端 GitHub Actions 的异步自主执行。</p>
+
+  <!-- 3.2 Cursor -->
+  <h3 id="cursor">Cursor（Anysphere）</h3>
+  <p><strong>定位：</strong>AI 原生代码编辑器，从 VS Code 分支发展为以多智能体协作为核心的编程平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.03</span> &mdash; Anysphere 成立 &mdash; 由 MIT 校友创立，获得 OpenAI 初创基金支持。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/anysphere">AI Wiki</a></span></li>
+    <li><span class="tl-date">2023</span> &mdash; Cursor 首版发布 &mdash; 基于 VS Code 的 fork，集成 AI 代码补全和 Chat 功能。<span class="tl-ref"><a href="https://m.baike.com/wiki/Cursor/7477627952444899363">百度百科</a></span></li>
+    <li><span class="tl-date">2024.11</span> &mdash; v0.43 &mdash; Agent 模式 + 全新 Composer UI，Agent 可自主选择上下文、使用终端命令并独立完成任务。<span class="tl-ref"><a href="https://cursor.com/changelog/0-43-x">Cursor Changelog</a></span></li>
+    <li><span class="tl-date">2024.12</span> &mdash; v0.44 &mdash; Agent 改进 + Yolo Mode，引入自动执行模式，减少人工确认步骤。<span class="tl-ref"><a href="https://cursor.com/changelog/0-44-x">Cursor Changelog</a></span></li>
+    <li><span class="tl-date">2025.05</span> &mdash; v0.50 &mdash; Background Agents + Max Mode，后台智能体可在隔离环境中异步执行任务。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/cursor/revisions/2">AI Wiki: Cursor</a></span></li>
+    <li><span class="tl-date">2025.06</span> &mdash; v1.0 正式版发布 &mdash; 引入信用积分定价体系，稳定性大幅提升。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/cursor/revisions/2">AI Wiki: Cursor</a></span></li>
+    <li><span class="tl-date">2025.10</span> &mdash; Cursor 2.0 &mdash; 发布自研编程模型 Composer，重新设计以智能体为中心的界面，支持最多 8 个并行智能体在隔离沙箱中同时执行任务。<span class="tl-ref"><a href="https://cursor.com/changelog/2-0">Cursor Changelog</a></span></li>
+    <li><span class="tl-date">2026.05</span> &mdash; v3.3 &mdash; PR Review 体验重设计，三标签页内联审查，Agent 执行运行时成熟为可交付的 PR 工作流。<span class="tl-ref"><a href="https://developertoolkit.ai/en/cursor-ide/version-management/changelog/">Developer Toolkit</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从 VS Code fork + 第三方模型 API 调用的"AI 插件"模式，逐步发展为自研模型（Composer）+ 自研 Agent 运行时的"AI 原生平台"。关键转折点是 2024 年底引入 Agent 模式（自主上下文选择 + 终端执行），2025 年底演进到多智能体并行协作，2026 年进一步将 Agent 工作流嵌入 PR 审查等开发环节。</p>
+
+  <!-- 3.3 Claude Code -->
+  <h3 id="claude-code">Claude Code（Anthropic）</h3>
+  <p><strong>定位：</strong>Anthropic 推出的终端原生 Agentic 编程工具，可在命令行中自主完成复杂软件工程任务。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2025.02</span> &mdash; Claude Code 研究预览版发布 &mdash; 与 Claude 3.7 Sonnet 同步推出，定义为 Agentic Coding 工具，支持终端运行、文件读写、命令执行、Git 集成和多步推理。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-3-7-sonnet">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2025.05</span> &mdash; Claude Code 1.0 GA &mdash; 正式可用，支持 Sonnet 4 和 Opus 4 模型，引入 TypeScript/Python SDK，支持 AWS Bedrock 和 Google Vertex AI 多云部署。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-4">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2025.08</span> &mdash; 企业版发布 &mdash; Enterprise 和 Team 客户可升级 Premium Seats 获得 Claude Code 权限，引入 Compliance API。<span class="tl-ref"><a href="https://www.anthropic.com/news/claude-code-on-team-and-enterprise">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2025.09</span> &mdash; Claude Code 2.0 &mdash; 引入 Checkpoints（安全回滚机制）、原生 VS Code 扩展、Terminal v2.0 UX 改进，SDK 更名为 Claude Agent SDK。<span class="tl-ref"><a href="https://www.anthropic.com/news/enabling-claude-code-to-work-more-autonomously">Anthropic Blog</a></span></li>
+    <li><span class="tl-date">2025.10</span> &mdash; v2.1 &mdash; 引入 Hooks 和 Skills 系统、Skills 热重载、Session Teleportation（会话迁移）。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/claude_code/revisions/2">AI Wiki: Claude Code</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; Opus 4.5 支持 &mdash; Claude Code 可选最强大的 Opus 4.5 模型，用于处理最复杂的编程任务。<span class="tl-ref"><a href="https://build-with-claude-code.flagship.cc/reference/claude/history">Build with Claude Code</a></span></li>
+    <li><span class="tl-date">2026.05</span> &mdash; Claude Code Analytics API &mdash; 组织可通过 API 获取每日聚合使用指标，包括生产力指标、工具使用统计和成本数据。<span class="tl-ref"><a href="https://console.anthropic.com/docs/en/release-notes/overview">Anthropic Console</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从研究预览的终端 CLI 工具，快速迭代为跨平台（终端 + VS Code + JetBrains）的 Agentic 编程环境。核心演进方向是"自主性递增"：从手动确认每步操作到 Checkpoints 安全网下的自主多步执行，从单会话到 Session Teleportation 的跨会话连续工作，从固定工具集到 Hooks/Skills 的可扩展架构。</p>
+
+  <!-- 3.4 TRAE IDE -->
+  <h3 id="trae-ide">TRAE IDE（字节跳动）</h3>
+  <p><strong>定位：</strong>字节跳动推出的 AI 原生 IDE，从 AI 辅助编码助手升级为多智能体自主开发平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2025.01.19</span> &mdash; TRAE 内测版发布 &mdash; 首次公开，提供 AI 代码生成和多模态交互功能。<span class="tl-ref"><a href="https://jishuzhan.net/article/1991434995093798914">技术栈</a></span></li>
+    <li><span class="tl-date">2025.01.20</span> &mdash; TRAE Beta 版 &mdash; 开放 macOS 测试，支持 Builder 模式（多文件项目生成）。<span class="tl-ref"><a href="https://jishuzhan.net/article/1991434995093798914">技术栈</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; v1.3.x 系列更新 &mdash; 支持自定义 Agent 头像、配置扩展市场源、稳定性优化。<span class="tl-ref"><a href="https://docs.trae.ai/ide/changelog?_lang=en">TRAE Docs</a></span></li>
+    <li><span class="tl-date">2025.05</span> &mdash; v2.0 &mdash; 推出 Solo 全自动开发模式，支持 Windows/Linux 平台，从 AI 辅助升级为 AI 主导的全流程开发。<span class="tl-ref"><a href="https://blog.csdn.net/youngerwang/article/details/155101475">CSDN</a></span></li>
+    <li><span class="tl-date">2025.07</span> &mdash; v2.0.0 重大升级 &mdash; SOLO 模式正式上线中国版，AI 自动规划并执行从需求理解到测试预览的全流程；支持多智能体协作。<span class="tl-ref"><a href="https://blog.csdn.net/youngerwang/article/details/155101475">CSDN</a></span></li>
+    <li><span class="tl-date">2025.11</span> &mdash; v3.0 &mdash; 进一步增强 Agent 2.0 架构，去掉 Proposal 流程，让模型结合历史上下文直接驱动；引入 Search Codebase Tool。<span class="tl-ref"><a href="https://wesee.club/usr/uploads/2025/11/3433991863.pdf">Wesee Club</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; SOLO 模式登陆中国版 &mdash; 完全免费策略，支持超长上下文窗口，多智能体协作开发。<span class="tl-ref"><a href="https://juejin.cn/post/7584730308751851570">掘金</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>架构经历了从"Proposal 驱动"到"Agent 2.0 直接驱动"的关键转变——在 Agent 1.0 中，模型先生成方案（Proposal）经用户确认后执行；Agent 2.0 去掉了这一中间步骤，给予 LLM 更大自主权，让其主动理解需求、感知环境并驱动工具执行。同时从固定 Code RAG 流程演进到引入 Search Codebase Tool 的动态代码检索。</p>
+
+  <!-- 3.5 Codex -->
+  <h3 id="codex">Codex / OpenAI Codex CLI（OpenAI）</h3>
+  <p><strong>定位：</strong>从早期的代码生成 API 演变为开源终端编程智能体 + 云端软件工程 Agent。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2021.08</span> &mdash; OpenAI Codex API 发布 &mdash; 基于 GPT-3 微调的代码生成模型，是 GitHub Copilot 的早期底层模型。<span class="tl-ref"><a href="https://openai.com/blog/openai-codex/">OpenAI Blog</a></span></li>
+    <li><span class="tl-date">2023.03</span> &mdash; Codex 模型停用 &mdash; OpenAI 逐步将 Codex 功能整合至 ChatGPT 和 GPT-4 中，Codex API 正式退役。<span class="tl-ref"><a href="https://openai.com/blog/openai-codex/">OpenAI Blog</a></span></li>
+    <li><span class="tl-date">2025.04.16</span> &mdash; Codex CLI 开源发布 &mdash; 以 Apache 2.0 协议在 GitHub 开源，基于 o4-mini 微调的 codex-mini-latest 模型，支持本地终端中自主读取、修改和执行代码。<span class="tl-ref"><a href="https://openai.com/index/introducing-codex/">OpenAI Blog</a></span></li>
+    <li><span class="tl-date">2025.04.16</span> &mdash; 100 万美元开源激励计划 &mdash; OpenAI 同步推出 100 万美元基金支持使用 Codex CLI 的开源项目。<span class="tl-ref"><a href="https://openai.com/index/introducing-o3-and-o4-mini/">OpenAI Blog</a></span></li>
+    <li><span class="tl-date">2025.05.16</span> &mdash; 云端 Codex 智能体发布 &mdash; 推出 Web 版和 GitHub 集成版，可在 ChatGPT 移动端使用。<span class="tl-ref"><a href="https://blog.csdn.net/zsh_1314520/article/details/160104244">CSDN</a></span></li>
+    <li><span class="tl-date">2025.09</span> &mdash; GPT-5-Codex 发布 &mdash; 专门针对 Codex Agent 环境训练的模型快照，支持通过 API Key 调用。<span class="tl-ref"><a href="https://openai.com/index/introducing-upgrades-to-codex/">OpenAI Blog</a></span></li>
+    <li><span class="tl-date">2026.04</span> &mdash; Codex CLI v2 重构 &mdash; 围绕 Agentic 编程工作流重新构建，支持图片附加/分享、改进的沙箱执行和多步任务处理。<span class="tl-ref"><a href="https://openai.com/index/introducing-upgrades-to-codex/">OpenAI Blog</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>经历了"代码模型 API -> 停用整合 -> 全新开源 Agent"的三段式演进。2025 年的 Codex CLI 与 2021 年的 Codex 模型本质上是两个不同产品——新版本是完整的 Agentic 编程工具，采用沙箱执行 + 强化学习训练策略，模型专门针对 Agent 工具调用和循环执行优化。</p>
+
+  <!-- 3.6 Bolt.new -->
+  <h3 id="bolt-new">Bolt.new（StackBlitz）</h3>
+  <p><strong>定位：</strong>基于浏览器的全栈 AI 应用生成器，从文本描述到可运行应用一键完成。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2024.10.03</span> &mdash; Bolt.new 正式上线 &mdash; 基于 StackBlitz 七年 WebContainers 技术积累 + Claude API，发布当天 ARR 达 6 万美元。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/bolt_new">AI Wiki</a></span></li>
+    <li><span class="tl-date">2024.11</span> &mdash; v1 迭代 &mdash; 60 天内 ARR 突破 2000 万美元，首周用户超 100 万。<span class="tl-ref"><a href="https://www.openaitoolshub.org/ai-product-research/bolt-new">OpenAI Tools Hub</a></span></li>
+    <li><span class="tl-date">2025.01</span> &mdash; 完成 1.055 亿美元 B 轮融资 &mdash; 由 Emergence Capital 和 GV 领投，估值约 7 亿美元。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/bolt_new/revisions/4">AI Wiki: Bolt.new</a></span></li>
+    <li><span class="tl-date">2025 上半年</span> &mdash; Bolt V2 发布 &mdash; 默认切换至 Claude Agent，大幅提升多步骤代码生成质量。<span class="tl-ref"><a href="https://www.taskade.com/compare/free-bolt-alternative">Taskade</a></span></li>
+    <li><span class="tl-date">2025 上半年</span> &mdash; Bolt Cloud 上线 &mdash; 集成自定义域名和托管服务，后端集成 Supabase。<span class="tl-ref"><a href="https://support.bolt.new/release-notes">Bolt.new Release Notes</a></span></li>
+    <li><span class="tl-date">2026.04</span> &mdash; Bolt for Teams 发布 &mdash; 面向团队协作的版本，支持多人共同编辑 AI 生成的项目。<span class="tl-ref"><a href="https://www.taskade.com/compare/free-bolt-alternative">Taskade</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>核心竞争力在于 WebContainers 技术——在浏览器中模拟完整 Linux 用户空间，无需本地环境配置即可运行 Node.js 全栈应用。从 v1 的单次生成到 V2 的 Claude Agent 驱动的迭代式生成，再到 Bolt Cloud 的"生成即部署"一体化，形成了"描述 -> 生成 -> 运行 -> 部署"的完整闭环。</p>
+
+  <!-- 3.7 Lovable -->
+  <h3 id="lovable">Lovable（Lovable）</h3>
+  <p><strong>定位：</strong>从开源 CLI 工具发展为面向非技术用户的"氛围编程"全栈应用构建平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023 中</span> &mdash; GPT Engineer 开源项目发布 &mdash; 成为 2023 年 GitHub 增长最快的仓库之一，演示了用 LLM 自主编写应用的可行性。<span class="tl-ref"><a href="https://github.com/gpt-engineer-org/gpt-engineer">GitHub</a></span></li>
+    <li><span class="tl-date">2023 下半年</span> &mdash; GPT Engineer 商业化平台上线 &mdash; 推出 gptengineer.app Web 平台。<span class="tl-ref"><a href="https://lovable.dev/gpt-engineer">Lovable</a></span></li>
+    <li><span class="tl-date">2024.11/12</span> &mdash; 正式更名为 Lovable &mdash; 品牌重命名反映从开发者工具到"人人可用"的战略转变。<span class="tl-ref"><a href="https://lovable.dev/gpt-engineer">Lovable</a></span></li>
+    <li><span class="tl-date">2025.01</span> &mdash; 2 个月达成 1000 万美元 ARR &mdash; 成为欧洲史上最快达到此里程碑的初创公司。<span class="tl-ref"><a href="https://lovable.dev/blog/2025-01-29-zero-to-10m-arr-in-2-months">Lovable Blog</a></span></li>
+    <li><span class="tl-date">2025 下半年</span> &mdash; ARR 突破 4 亿美元 &mdash; 仅约 100 名员工，8 个月内从重命名到 4 亿美元 ARR。<span class="tl-ref"><a href="https://nrich.io/challenger-brand-gtm-library/lovable">nrich.io</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从命令行单文件代码生成（gpt-engineer CLI）到 Web 端全栈应用生成，再到多模型支持的全平台构建器（Lovable）。提出"氛围编程"（Vibe Coding）理念，将技术细节完全隐藏，用户只需描述意图即可获得可运行的全栈应用。核心壁垒在于产品增长飞轮——开源社区积累 + PLG 策略。</p>
+
+  <!-- 3.8 Windsurf -->
+  <h3 id="windsurf">Windsurf（Codeium -> Cognition Labs）</h3>
+  <p><strong>定位：</strong>首创 Copilot + Agent 融合范式的 AI 原生 IDE，以 Cascade 流式交互为核心。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2022</span> &mdash; Codeium 成立 &mdash; 最初定位为 AI 代码补全插件，提供免费/低价的自动补全服务。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/codeium">AI Wiki</a></span></li>
+    <li><span class="tl-date">2024.08</span> &mdash; Codeium 达到独角兽状态 &mdash; 估值 12.5 亿美元，活跃开发者超 70 万。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/codeium">AI Wiki</a></span></li>
+    <li><span class="tl-date">2024.11.13</span> &mdash; Windsurf Editor 正式发布 &mdash; 基于 VS Code 的 AI 原生 IDE，核心是 Cascade（流式 Agent）、Supercomplete（意图预测）和 Command（大范围文件修改）。<span class="tl-ref"><a href="https://windsurf.com/blog/windsurf-launch">Windsurf Blog</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; 公司更名为 Windsurf &mdash; "工具成为了公司"。<span class="tl-ref"><a href="https://yespress.io/windsurf">YesPress</a></span></li>
+    <li><span class="tl-date">2025.08</span> &mdash; Google 授权核心技术 &mdash; Google 以约 24 亿美元授权 Windsurf 核心技术并聘用多名核心领导。<span class="tl-ref"><a href="https://hivebook.wiki/wiki/windsurf-cognition-s-ai-native-code-editor-with-cascade-agent">Hivebook Wiki</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; Cognition Labs 收购 Windsurf &mdash; 收购价格约 2.5 亿美元，Windsurf 约 ARR 8200 万美元。<span class="tl-ref"><a href="https://hivebook.wiki/wiki/windsurf-cognition-s-ai-native-code-editor-with-cascade-agent">Hivebook Wiki</a></span></li>
+    <li><span class="tl-date">2026.04</span> &mdash; Windsurf 2.0 发布 &mdash; Agent Command Center、Devin in Windsurf 集成、SWE-1.6 模型（最高 950 tok/s）。<span class="tl-ref"><a href="https://jishuzhan.net/article/2047841697632157698">技术栈</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>Cascade 是核心创新——它不是简单的 Chat，而是一种"流"（Flow）范式，AI 实时感知开发者的编辑操作和项目状态变化，在 Copilot（协作式）和 Agent（自主式）之间无缝切换。Windsurf 的命运跌宕（OpenAI 收购失败 -> Google 授权 -> Cognition 收购）使其技术路线经历了从独立产品到 Cognition/Devin 生态一部分的转变。</p>
+
+  <!-- 3.9 Devin -->
+  <h3 id="devin">Devin（Cognition Labs）</h3>
+  <p><strong>定位：</strong>首个"AI 软件工程师"，从全自主编程 Agent 定位转向人机协作的代码审查工具。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2024.03.12</span> &mdash; Devin 首次发布 &mdash; Cognition Labs 宣布"世界首个 AI 软件工程师"，配备独立 Shell、代码编辑器和浏览器，引发巨大关注和争议。<span class="tl-ref"><a href="https://www.cognition.ai/blog/introducing-devin">Cognition AI Blog</a></span></li>
+    <li><span class="tl-date">2024.12</span> &mdash; Devin GA &mdash; 正式商用，定价 500 美元/月（工程团队版）。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/devin">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.04</span> &mdash; Devin 2.0 发布 &mdash; 价格大幅降至 20 美元/月起步，性能提升 83%，增加人机协作功能和 Devin Review 代码审查工具。<span class="tl-ref"><a href="https://siliconangle.com/2025/04/03/cognition-ai-launches-revamped-coding-assistant-devin-2-0-much-lower-starting-price/">SiliconAngle</a></span></li>
+    <li><span class="tl-date">2025.07</span> &mdash; 收购 Windsurf &mdash; 以约 2.5 亿美元收购。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/devin/revisions/5">AI Wiki: Devin</a></span></li>
+    <li><span class="tl-date">2025.09</span> &mdash; 新一轮融资 4 亿美元 &mdash; 估值达 102 亿美元。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/devin/revisions/5">AI Wiki: Devin</a></span></li>
+    <li><span class="tl-date">2026.04</span> &mdash; Windsurf 2.0 + Devin in Windsurf &mdash; 将 Devin 的 Agent 能力集成到 Windsurf IDE 中。<span class="tl-ref"><a href="https://jishuzhan.net/article/2047841697632157698">技术栈</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>Devin 的定位经历了显著转变——2024 年发布时宣称"取代工程师"的全自主 Agent，2025 年转向"AI 编程助手"和"代码审查工具"（Devin Review），Scott Wu 在 2026 年公开表示"AI 不会取代人类"。技术层面，Devin 始终运行在独立沙箱虚拟机中，核心优势在于长期推理和规划能力。收购 Windsurf 后形成了"云端自主 Agent + 本地 IDE 协作"的双形态产品矩阵。</p>
+
+  <!-- 3.10 Amazon Q Developer -->
+  <h3 id="amazon-q">Amazon Q Developer（Amazon）</h3>
+  <p><strong>定位：</strong>从代码补全工具发展为深度绑定 AWS 生态的云原生 AI 编程智能体平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2022 中</span> &mdash; CodeWhisperer 预览版 &mdash; AWS 推出的 AI 代码补全工具，支持安全扫描和参考追踪。<span class="tl-ref"><a href="https://aitocore.com/en/tool/amazon-codewhisperer">AITOCore</a></span></li>
+    <li><span class="tl-date">2023.04</span> &mdash; CodeWhisperer GA &mdash; 推出免费个人版和企业版。<span class="tl-ref"><a href="https://aitocore.com/en/tool/amazon-codewhisperer">AITOCore</a></span></li>
+    <li><span class="tl-date">2023.11</span> &mdash; re:Invent 2023 发布 Amazon Q &mdash; CodeWhisperer 整合至 Amazon Q，支持 Java 版本自动升级等代码转换功能。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/amazon_q">AI Wiki</a></span></li>
+    <li><span class="tl-date">2024.04.30</span> &mdash; 正式更名为 Amazon Q Developer &mdash; CodeWhisperer 品牌退役。<span class="tl-ref"><a href="https://aitocore.com/en/tool/amazon-codewhisperer">AITOCore</a></span></li>
+    <li><span class="tl-date">2024.10</span> &mdash; Inline Chat 发布 &mdash; 在 VS Code 和 JetBrains 编辑器中直接发起对话并内联修改代码。<span class="tl-ref"><a href="https://aws.amazon.com/blogs/devops/amazon-q-developer-inline-chat/">AWS Blog</a></span></li>
+    <li><span class="tl-date">2024.12</span> &mdash; re:Invent 2024 &mdash; Q Developer Agent 能力 &mdash; 支持自动生成文档、代码审查和单元测试。<span class="tl-ref"><a href="https://aws.amazon.com/blogs/aws/new-amazon-q-developer-agent-capabilities-include-generating-documentation-code-reviews-and-unit-tests/">AWS Blog</a></span></li>
+    <li><span class="tl-date">2025.07</span> &mdash; CLI 自定义 Agent &mdash; Q Developer CLI 支持用户创建自定义 Agent。<span class="tl-ref"><a href="https://aws.amazon.com/fr/about-aws/whats-new/2025/07/amazon-q-developer-cli-custom-agents/">AWS Blog</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; re:Invent 2025 &mdash; 三款前沿 AI Agent &mdash; Kiro 自主 Agent、Amazon Security Agent、新一代 Q Developer Agent，支持数小时至数天的连续自主工作。<span class="tl-ref"><a href="https://blog.csdn.net/GZZN2019/article/details/155523805">CSDN</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从单一代码补全（CodeWhisperer）到覆盖全生命周期的 AI 助手（Amazon Q Developer），再到多 Agent 协作的云原生开发平台。核心差异化在于与 AWS 生态的深度绑定——IaC、Lambda、boto3 SDK、CloudWatch 等 AWS 服务的代码生成和运维自动化。2025 年底推出 Bedrock AgentCore 框架，支持企业构建自定义 Agent。</p>
+
+  <!-- 3.11 CodeBuddy -->
+  <h3 id="codebuddy">CodeBuddy（腾讯云）</h3>
+  <p><strong>定位：</strong>腾讯云推出的覆盖插件/IDE/CLI 三种形态的 AI 编程工具，聚焦软件工程全生命周期。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023 初</span> &mdash; 项目启动 &mdash; 腾讯内部两个团队并行开发，从内部工具孵化。<span class="tl-ref"><a href="https://www.donews.com/news/detail/4/6453537.html">DoNews</a></span></li>
+    <li><span class="tl-date">2024.01</span> &mdash; VS Code 插件 v1.6.0 &mdash; 基于原生交互的代码助手对话能力基座，支持单元测试生成和产品新手引导。<span class="tl-ref"><a href="https://copilot.tencent.com/docs/plugin/%E4%BA%A7%E5%93%81%E5%8A%A8%E6%80%81/VS%20Code%20%E6%8F%92%E4%BB%B6%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95">CodeBuddy Docs</a></span></li>
+    <li><span class="tl-date">2024.05</span> &mdash; CodeBuddy 正式对外发布 &mdash; Craft 模式支持多文件项目生成，是国内首个支持 MCP 的代码助手。<span class="tl-ref"><a href="https://www.donews.com/news/detail/4/6453537.html">DoNews</a></span></li>
+    <li><span class="tl-date">2025.07</span> &mdash; CodeBuddy IDE 内测 + CodeBuddy Code CLI 发布 &mdash; 独立 IDE 产品主打"对话即编程"，形成插件/IDE/CLI 三种形态。<span class="tl-ref"><a href="https://blog.csdn.net/csdnnews/article/details/151369645">CSDN</a></span></li>
+    <li><span class="tl-date">2026.05</span> &mdash; v4.9.9 &mdash; 优化 Remote SSH 连接稳定性，优化会话消息读写性能与可靠性。<span class="tl-ref"><a href="https://copilot.tencent.com/docs/ide/release-notes/release-notes">CodeBuddy Docs</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从 VS Code 插件的单点工具，发展为覆盖插件（嵌入传统 IDE）、独立 IDE（对话即编程）和 CLI（终端场景）三种形态的全栈编程智能体。Craft 模式是国内最早的 Agent 式编程功能之一，2024 年即支持 MCP 协议。产品定位从"代码助手"演进为"软件工程全生命周期平台"。</p>
+
+  <!-- 3.12 通义灵码 / Qoder -->
+  <h3 id="qoder">通义灵码 / Qoder（阿里巴巴）</h3>
+  <p><strong>定位：</strong>基于通义千问大模型的智能编码工具，从 IDE 插件升级为 Agent First 工作台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.10</span> &mdash; 通义灵码首次发布 &mdash; 在阿里云云栖大会上亮相，提供代码续写、自然语言生成代码、单元测试生成等功能。<span class="tl-ref"><a href="https://developer.aliyun.com/article/1570633">阿里云开发者</a></span></li>
+    <li><span class="tl-date">2024.05</span> &mdash; 底层模型升级至 CodeQwen1.5 &mdash; 登顶 BigCode 模型排行榜，掌握 200+ 编程语言。<span class="tl-ref"><a href="https://developer.aliyun.com/article/1505004">阿里云开发者</a></span></li>
+    <li><span class="tl-date">2024.12</span> &mdash; 通义灵码 2.0 发布 &mdash; 新增"AI 程序员"，具备多文件代码修改和使用工具的能力，从代码补全到 Agentic AI 的关键跃迁。<span class="tl-ref"><a href="https://developer.aliyun.com/article/1663414">阿里云开发者</a></span></li>
+    <li><span class="tl-date">2025.08</span> &mdash; Qoder 1.0 发布 &mdash; 从"通义灵码"升级为"Qoder"，定位从 AI IDE 进阶为"智能体自主开发工作台"。<span class="tl-ref"><a href="https://post.m.smzdm.com/p/ak844o38/">什么值得买</a></span></li>
+    <li><span class="tl-date">2026.05.20</span> &mdash; Qoder CN v1.0.0 &mdash; Quest 从 IDE 内模式升级为独立窗口，成为 Agent First 工作范式的指挥台，支持多个 Workspace 同时运行不同 Agent 任务。<span class="tl-ref"><a href="https://help.aliyun.com/zh/lingma/product-overview/dynamics-and-announcements">阿里云帮助中心</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>演进分为三个阶段——第一阶段是 IDE 内的代码补全和问答（2023-2024.11），第二阶段是 IDE 内的智能体自主处理多文件任务（2024.12 通义灵码 2.0），第三阶段是跳出 IDE 的多智能体自主研发平台（2025.08 Qoder）。底层模型从 CodeQwen1.5 -> Qwen2.5 Coder -> Qwen3-Coder 持续演进，每代模型都针对代码场景专门优化。</p>
+
+  <!-- 3.13 百度秒哒 -->
+  <h3 id="miaoda">百度秒哒（百度）</h3>
+  <p><strong>定位：</strong>面向非程序员的多智能体协作无代码应用开发平台，一句话生成生产级应用。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2024.11.12</span> &mdash; 秒哒首次发布 &mdash; 李彦宏在百度世界 2024 大会上发布，定位"不需要懂代码就能生成软件应用"，超 5000 家企业排队测试。<span class="tl-ref"><a href="https://www.xinhuanet.com/tech/20241112/041eaddb008049fdb7a9b93d7713c4f1/c.html">新华网</a></span></li>
+    <li><span class="tl-date">2025.03.24</span> &mdash; 正式全量上线 &mdash; 向所有用户开放使用。<span class="tl-ref"><a href="https://m.sohu.com/a/957612252_122543251/">搜狐</a></span></li>
+    <li><span class="tl-date">2025.11.13</span> &mdash; 秒哒 2.0 发布 &mdash; 实现"全栈应用一键生成"和"一站式开发与分发"，累计生成 40 万+应用，服务超千万用户。<span class="tl-ref"><a href="https://m.sohu.com/a/957612252_122543251/">搜狐</a></span></li>
+    <li><span class="tl-date">2025.11</span> &mdash; 海外版 MeDo 发布 &mdash; 同步亮相并登顶全球新产品榜单。<span class="tl-ref"><a href="https://aiproducthub.cn/sites/miaoda.html">AI Product Hub</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; 7 大功能升级 &mdash; 支持生成微信原生小程序（全球首个）、代码可视化、深度分析等。<span class="tl-ref"><a href="https://www.miaoda.cn/community/questions/10010000000001538">秒哒社区</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>秒哒的核心技术是"多智能体协作"——不同于传统低代码平台的拖拽式开发，秒哒通过多个专项智能体（需求理解、UI 设计、前端生成、后端生成、数据库设计、部署等）的协作完成应用构建。从 1.0 的展示型 H5 到 2.0 的"全栈应用一键生成"，关键突破在于生成的应用达到了"生产级"可用状态。81% 用户为非程序员，体现了其"降低开发门槛"的产品定位。</p>
+
+  <!-- 编程智能体演进趋势表 -->
+  <h4>编程智能体行业演进趋势</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>维度</th><th>2021&ndash;2023</th><th>2024</th><th>2025</th><th>2026</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>核心形态</strong></td><td>代码补全插件</td><td>对话式助手 + 全栈生成器</td><td>Agent 模式 IDE + 自主编程</td><td>多智能体协作平台</td></tr>
+        <tr><td><strong>交互范式</strong></td><td>行内补全（Ghost Text）</td><td>Chat 对话</td><td>Agent 自主执行 + 人工确认</td><td>多 Agent 并行 + 后台异步</td></tr>
+        <tr><td><strong>模型策略</strong></td><td>单一模型</td><td>多模型支持</td><td>自研专用模型 + 多模型</td><td>Agent 专用训练（RL on code）</td></tr>
+        <tr><td><strong>执行环境</strong></td><td>无</td><td>浏览器沙箱（Bolt）</td><td>本地沙箱 + 云端 VM</td><td>Git Worktrees 隔离 + 云端异步</td></tr>
+        <tr><td><strong>目标用户</strong></td><td>专业开发者</td><td>开发者 + 非技术用户</td><td>全栈覆盖</td><td>组织级/企业级部署</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Chapter 4 ===== -->
+<div class="section" id="ch4">
+  <h2 class="section-title">4. 办公智能体</h2>
+  <p>办公智能体是 LLM Agent 技术从编程领域向通用办公场景的延伸。与编程智能体相比，办公智能体面对的任务更加多样化（文档处理、日程管理、数据分析、邮件通信等），对工具集成和流程自动化的要求更高。本章覆盖 6 款产品。</p>
+
+  <!-- 4.1 TRAE WORK -->
+  <h3 id="trae-work">TRAE WORK（字节跳动）</h3>
+  <p><strong>定位：</strong>从 AI 原生 IDE 演进而来的全员 AI 办公与智能体协作平台，支持 Work/Code/Design 三模式。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2025.01</span> &mdash; TRAE v1.0 国际版发布 &mdash; 面向海外开发者推出 AI 原生 IDE，集成 GPT-4o 和 Claude 3.5 Sonnet，提供 Chat + Builder 双模式。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/trae">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.03</span> &mdash; TRAE 国内版正式发布 &mdash; 定位"国内首个 AI 原生 IDE"，内置豆包 1.5-Pro + DeepSeek R1/V3 模型。<span class="tl-ref"><a href="https://blog.csdn.net/youngerwang/article/details/155101475">CSDN</a></span></li>
+    <li><span class="tl-date">2025.05</span> &mdash; 国际版付费订阅上线 &mdash; Pro 版 $10/月，月活用户达 100 万，累计生成代码超 60 亿行。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/trae">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.07</span> &mdash; TRAE 2.0 + SOLO 模式预览 &mdash; SOLO 模式实现全自主软件工程流水线，新增 MCP 市场、语音交互、Cue 多行补全。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/trae">AI Wiki</a></span></li>
+    <li><span class="tl-date">2025.11</span> &mdash; SOLO 模式 GA（正式可用）&mdash; AI 可独立完成端到端开发任务，具备编辑器、浏览器、终端、文档等工具调度能力。<span class="tl-ref"><a href="https://www.trae.ai/blog/product_solo_1112">TRAE Blog</a></span></li>
+    <li><span class="tl-date">2025.12</span> &mdash; TRAE 年度产品报告 &mdash; 注册用户 600 万，覆盖近 200 个国家和地区。<span class="tl-ref"><a href="https://eu.36kr.com/zh/p/3887715461003777">36Kr</a></span></li>
+    <li><span class="tl-date">2026.03</span> &mdash; SOLO 独立桌面端 + 网页端上线 &mdash; 从 IDE 内拆出为独立产品，成为 TRAE Work 的前身。<span class="tl-ref"><a href="https://aiproducthub.cn/sites/trae-work.html">AI Product Hub</a></span></li>
+    <li><span class="tl-date">2026.05</span> &mdash; TRAE Work 与飞书打通 &mdash; 完成与飞书的深度集成，支持飞书 CLI 接入，可操作飞书 IM、文档、日历、多维表格等。<span class="tl-ref"><a href="https://forum.trae.cn/t/topic/17114">TRAE Forum</a></span></li>
+    <li><span class="tl-date">2026.06</span> &mdash; TRAE Work 正式品牌升级 &mdash; 明确 Work/Code/Design 三模式定位，引入 Skills 技能系统、MCP 协议深度集成、Task 工具（定时任务调度）。<span class="tl-ref"><a href="https://blog.csdn.net/weixin_73092597/article/details/161846385">CSDN</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从 AI 辅助编码（Chat/Builder）到全自主开发（SOLO），再到全员办公平台（TRAE Work），完成了从"开发工具"到"通用智能体平台"的三级跳。核心架构基于 VS Code fork，采用 JIT 上下文分析策略。MCP（Model Context Protocol）是关键技术支柱，通过标准化协议让 AI 调用外部工具（数据库、浏览器、飞书 API 等），配合 Skills 技能系统实现工作流封装与跨场景自动化。模型策略从依赖海外模型逐步转向豆包 + DeepSeek 国产模型双引擎。</p>
+
+  <!-- 4.2 Microsoft 365 Copilot -->
+  <h3 id="m365-copilot">Microsoft 365 Copilot（Microsoft）</h3>
+  <p><strong>定位：</strong>深度集成 Microsoft 365 全家桶的 AI 助手，从辅助工具演进为企业级智能体编排平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2023.03</span> &mdash; 首次发布 &mdash; CEO Satya Nadella 发布，集成 GPT-4 + Microsoft Graph，覆盖 Word/Excel/PowerPoint/Outlook/Teams。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/microsoft_365_copilot/revisions/5">AI Wiki</a></span></li>
+    <li><span class="tl-date">2023.11</span> &mdash; 正式商用（GA）&mdash; $30/用户/月附加许可；同时发布 Copilot Studio 低代码平台，支持企业构建自定义 AI 智能体。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/microsoft_365_copilot/revisions/5">AI Wiki</a></span></li>
+    <li><span class="tl-date">2024.05</span> &mdash; Copilot+ PC 发布 &mdash; 推出搭载 NPU 硬件加速的 Copilot+ PC 品类。<span class="tl-ref"><a href="https://www.microsoft.com/en-us/microsoft-365/roadmap">Microsoft 365 Roadmap</a></span></li>
+    <li><span class="tl-date">2024.09</span> &mdash; Wave 2 更新 &mdash; 发布 Copilot Pages（多人 AI 协作画布）、Python in Excel、Copilot Agents GA、PowerPoint Narrative Builder。<span class="tl-ref"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2024/09/16/microsoft-365-copilot-wave-2-pages-python-in-excel-and-agents/">Microsoft 365 Blog</a></span></li>
+    <li><span class="tl-date">2025.05</span> &mdash; Build 2025 &mdash; 发布 Microsoft 365 Agents SDK（GA）、Multi-Agent Orchestration（多智能体编排）、Copilot Tuning。<span class="tl-ref"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2025/05/19/introducing-microsoft-365-copilot-tuning-multi-agent-orchestration-and-more-from-microsoft-build-2025/">Microsoft 365 Blog</a></span></li>
+    <li><span class="tl-date">2025.11</span> &mdash; Ignite 2025 &mdash; 提出"Frontier Firm"愿景，发布 Work IQ、Office Agents、Agent 365、Teams Mode。<span class="tl-ref"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2025/11/18/microsoft-ignite-2025-copilot-and-agents-built-to-power-the-frontier-firm/">Microsoft 365 Blog</a></span></li>
+    <li><span class="tl-date">2026.03</span> &mdash; Wave 3 发布 &mdash; 引入 Copilot Cowork（与 Anthropic 合作，将 Claude Cowork 技术融入 Copilot），Copilot 从"辅助"全面转向"执行型智能体"。<span class="tl-ref"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2026/03/09/powering-frontier-transformation-with-copilot-and-agents/">Microsoft 365 Blog</a></span></li>
+    <li><span class="tl-date">2026.04</span> &mdash; Copilot Studio 语音智能体 &mdash; 支持构建和部署实时语音智能体。<span class="tl-ref"><a href="https://learn.microsoft.com/sr-latn-rs/microsoft-copilot-studio/whats-new">Microsoft Learn</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>底层模型从 GPT-4 Turbo（2023）到 GPT-4o（2024）再到 GPT-5 系列（2025-2026），并引入 Anthropic Claude 作为多模型路由的组成部分（Wave 3）。架构从"单轮对话辅助"到"多人协作画布"（Copilot Pages），再到"多智能体编排"（Multi-Agent Orchestration + Agents SDK），最终演进为"执行型 AI"（Copilot Cowork + Agent 365 控制平面），完成了从工具到平台到操作系统的三级跃迁。Microsoft Graph 作为数据骨干贯穿始终，通过混合检索连接组织数据。</p>
+
+  <!-- 4.3 Notion AI -->
+  <h3 id="notion-ai">Notion AI（Notion）</h3>
+  <p><strong>定位：</strong>从 AI 写作助手演进为内嵌于知识工作空间的智能体平台，让 AI 从"建议"走向"执行"。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2022.12</span> &mdash; Notion AI 私有 Alpha &mdash; 获得早期 GPT-4 访问权限，开始构建 AI 功能原型。<span class="tl-ref"><a href="https://www.notion.com/blog/behind-the-scenes-notion-ai">Notion Blog</a></span></li>
+    <li><span class="tl-date">2023.02</span> &mdash; Notion AI 正式上线 &mdash; 作为附加功能推出，支持文本生成、摘要、翻译、润色等写作辅助，定价 $10/月。<span class="tl-ref"><a href="https://aiwiki.ai/wiki/notion_ai/revisions/1">AI Wiki</a></span></li>
+    <li><span class="tl-date">2023.11</span> &mdash; Q&A 功能 Beta &mdash; 在工作区知识库上构建检索层（Embedding + 混合检索），用户可直接提问获取跨页面答案。<span class="tl-ref"><a href="https://www.notion.com/blog/introducing-q-and-a">Notion Blog</a></span></li>
+    <li><span class="tl-date">2024.02</span> &mdash; AI 默认开启 + 涨价 &mdash; Notion AI 默认启用，Plus 计划从 $8 涨至 $10/月。<span class="tl-ref"><a href="https://share.pricingsaas.com/diffs/notion-20240215.html">PricingSaaS</a></span></li>
+    <li><span class="tl-date">2025.09</span> &mdash; Notion 3.0 正式发布 &mdash; Personal Agent 上线，AI 可在 Notion 内执行超过 20 分钟的连续操作，标志 AI 从"建议"到"执行"的质变。<span class="tl-ref"><a href="https://atomica.site/fr/releases/2025-09-18">Atomica</a></span></li>
+    <li><span class="tl-date">2026.02</span> &mdash; Custom Agents 公测 &mdash; 用户可创建自主运行的自定义智能体（无需用户触发即可后台执行任务）。<span class="tl-ref"><a href="https://notion.notion.site/Custom-Agents-Community-Launch-Guide-2b1efdeead0580fd980fcb80fb9d1c7e">Notion</a></span></li>
+    <li><span class="tl-date">2026.05</span> &mdash; Gmail 客户端关闭 &mdash; 因 Custom Agent 已能自动化处理绝大多数收件箱工作，Notion 于 5 月 15 日关闭独立 Gmail 客户端。<span class="tl-ref"><a href="https://www.thenextgentechinsider.com/posts/notion-pulls-gmail-client-as-ai-agents-automate-inboxes">NextGen Tech Insider</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从 OpenAI GPT 系列单模型驱动扩展到 Anthropic Claude 等多模型组合，AI Harness（围绕大模型构建的系统层）约每六个月重写一次，经历了 3-4 次完整重构才在 2025 年 9 月交付可用的通用 Agent。核心技术从简单文本生成到混合检索的 Q&A 到多步骤动作编排再到后台自主运行的 Custom Agent，逐步实现从"用户驱动"到"Agent 自主"的范式转变。</p>
+
+  <!-- 4.4 Kimi Work -->
+  <h3 id="kimi-work">Kimi Work（月之暗面 / Moonshot AI）</h3>
+  <p><strong>定位：</strong>面向知识工作者的通用型桌面本地 Agent，在本地电脑上自主完成复杂办公任务。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2025.03</span> &mdash; Kimi 智能助手上线 Agent 模式 &mdash; Kimi 对话产品中引入 Agent 模式，支持多步骤任务执行。<span class="tl-ref"><a href="https://www.kimi.com/zh-cn/help/agent/agent-overview">Kimi Help</a></span></li>
+    <li><span class="tl-date">2026.04</span> &mdash; Kimi K2.6 发布 &mdash; 主打编程和 Agent 集群能力，单次任务最高可调度 300 个专业化子代理并行协作。<span class="tl-ref"><a href="https://kimi-k2.org/zh/blog/24-kimi-k2-6-release">Kimi K2 Blog</a></span></li>
+    <li><span class="tl-date">2026.06</span> &mdash; Kimi Work 正式发布（公测）&mdash; 定位"通用型本地 Agent"。核心能力：自然语言任务拆解、并行执行、浏览器操控、文件读写、文档/表格/PPT 生成、金融数据直连。所有操作在本地完成、数据不出设备。<span class="tl-ref"><a href="https://news.biyapay.com/news/analysis/4102?topicType=2">Biyapay</a></span></li>
+    <li><span class="tl-date">2026.06</span> &mdash; Kimi K2.7 Code 发布 &mdash; 编程专用模型，在基准测试上较 K2.6 进一步提升。<span class="tl-ref"><a href="http://m.163.com/dy/article/L0MKGNEB0550ANUU.html">网易</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从云端对话助手（Kimi Chat）到桌面本地 Agent（Kimi Work），核心转变在于"数据不出设备"的隐私优先策略。Kimi K2.6 的 Agent 集群架构是其技术亮点：单次任务可调度 300 个专业化子代理并行协作，配合 Cron 调度器实现定时任务自动化，代表了从"单 Agent"到"Agent 集群"的规模化方向。</p>
+
+  <!-- 4.5 MiniMax Agent -->
+  <h3 id="minimax-agent">MiniMax Agent / 海螺 AI（MiniMax / 稀宇科技）</h3>
+  <p><strong>定位：</strong>从 AI 视频生成平台演进为集通用智能体、视频创作 Agent 和开源模型于一体的 AI 平台。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2024.08</span> &mdash; abab-video-1 模型发布 &mdash; MiniMax 首款 AI 高清视频生成模型，支持最高 720p/25fps/6 秒视频生成。<span class="tl-ref"><a href="https://juejin.cn/post/7451789046274785330">掘金</a></span></li>
+    <li><span class="tl-date">2024.09</span> &mdash; 海螺 AI 平台正式推出 &mdash; 上线首月月访问量大涨 860%，全球月访问量超越 OpenAI Sora、Pika 等竞品。<span class="tl-ref"><a href="https://gongke.net/tools/hailuoai-video">公课网</a></span></li>
+    <li><span class="tl-date">2025.06</span> &mdash; MiniMax Agent 超级智能体发布 &mdash; 定位"长程复杂任务"处理。核心能力：编程、多模态理解与生成、MCP 无缝集成（输入框 @ 调用工具）、复杂任务分解与端到端执行。内部试用期间已成为 50%+ 员工的日常工具。<span class="tl-ref"><a href="https://g.pconline.com.cn/ai/product/368.html">太平洋电脑网</a></span></li>
+    <li><span class="tl-date">2025.10</span> &mdash; M2 开源模型发布 &mdash; 专为智能体和代码任务设计的模型，MoE + Linear Attention 技术架构，价格仅 Claude 的 1/10。<span class="tl-ref"><a href="https://view.inews.qq.com/a/20251030A02GZF00">腾讯新闻</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>从视频生成（abab-video-1）到通用智能体（MiniMax Agent），MiniMax 的技术栈实现了从单一模态到多模态融合的跨越。自研 MoE + Linear Attention 架构是底层技术核心。MiniMax Agent 的 MCP 集成方案采用了极简交互设计（输入框 @ 即调用），配合复杂任务分解能力实现了"长程任务端到端执行"的 Agent 体验。全球用户突破 2.36 亿。</p>
+
+  <!-- 4.6 ZCode -->
+  <h3 id="zcode">ZCode（智谱 AI）</h3>
+  <p><strong>定位：</strong>轻量级 AI 协同编程桌面工具，通过统一可视化界面整合多个主流 Agent 编程工具。</p>
+  <h4>关键版本时间线</h4>
+  <ol class="timeline">
+    <li><span class="tl-date">2025.12</span> &mdash; ZCode 首次发布（Alpha 测试）&mdash; 12 月 26 日正式发布，支持 Mac 和 Windows 系统。核心功能：深度整合 Claude Code、OpenAI Codex、Google Gemini 三款主流 Agent 编程工具，通过一个 API Key 即可丝滑切换多模型。内置"思考模式"（Agent 自我分析与修正）、可视化代码编辑环境、API Key 加密管理中心。<span class="tl-ref"><a href="https://www.ithome.com/0/908/179.htm">IT之家</a></span></li>
+  </ol>
+  <p><strong>技术演进要点：</strong>ZCode 的核心创新在于"Agent 聚合器"定位——不是自研模型，而是为 Claude Code、Codex、Gemini 等 CLI 形态的 Agent 编程工具提供统一的可视化桌面入口，解决命令行工具操作门槛高的问题。通过内置 API Key 管理中心实现多模型无缝切换，配合"思考模式"提升代码质量。作为智谱 AI 产品矩阵的一部分，ZCode 补全了智谱在编程工具链的布局，但 Alpha 阶段功能尚在早期迭代中。</p>
+</div>
+
+<!-- ===== Chapter 5 ===== -->
+<div class="section" id="ch5">
+  <h2 class="section-title">5. 跨产品对比分析与趋势</h2>
+
+  <h3 id="s5-1">5.1 功能矩阵对比</h3>
+
+  <h4>通用对话 Agent 功能矩阵</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>功能</th><th>ChatGPT</th><th>Claude</th><th>Gemini</th><th>豆包</th><th>Kimi</th><th>DeepSeek</th><th>元宝</th><th>MiniMax</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>多模态输入</td><td>图文音视频</td><td>图文</td><td>图文音视频</td><td>图文音视频</td><td>图文</td><td>文本</td><td>图文音视频</td><td>图文音视频</td></tr>
+        <tr><td>实时语音</td><td>GPT-4o</td><td>第三方</td><td>Gemini 2.0</td><td>Real-Time-Voice</td><td>否</td><td>否</td><td>否</td><td>Speech-02</td></tr>
+        <tr><td>超长上下文</td><td>1M (GPT-4.1)</td><td>200K</td><td>1M (1.5 Pro)</td><td>未公开</td><td>200 万字</td><td>1M (V4)</td><td>256K (Hy3)</td><td>4M (MiniMax-01)</td></tr>
+        <tr><td>推理模型</td><td>o3/o4 系列</td><td>Extended Thinking</td><td>2.5/3 Thinking</td><td>否</td><td>K1.5 long-CoT</td><td>R1 系列</td><td>T1/Hy3</td><td>M1/M2</td></tr>
+        <tr><td>Plugin/工具调用</td><td>Plugin + GPTs</td><td>Computer Use</td><td>Extensions</td><td>Coze/Agent</td><td>Agent 模式</td><td>FC</td><td>Agent</td><td>MCP</td></tr>
+        <tr><td>视频生成</td><td>Sora</td><td>否</td><td>Veo</td><td>Seedance</td><td>否</td><td>Janus</td><td>混元视频</td><td>Hailuo</td></tr>
+        <tr><td>开源</td><td>否</td><td>否</td><td>部分</td><td>否</td><td>K2 起</td><td>全面</td><td>否</td><td>01 起</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>编程智能体功能矩阵</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>功能</th><th>GitHub Copilot</th><th>Cursor</th><th>Claude Code</th><th>TRAE IDE</th><th>Codex CLI</th><th>Bolt.new</th><th>Devin</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>产品形态</td><td>IDE 插件 + 云端</td><td>AI 原生 IDE</td><td>CLI + IDE 插件</td><td>AI 原生 IDE</td><td>CLI + 云端</td><td>Web 浏览器</td><td>云端 VM + IDE</td></tr>
+        <tr><td>Agent 模式</td><td>2025.02</td><td>2024.11</td><td>2025.02</td><td>2025.05 (SOLO)</td><td>2025.04</td><td>2025 (V2)</td><td>2024.03</td></tr>
+        <tr><td>多智能体</td><td>否</td><td>2025.10 (8)</td><td>否</td><td>2025.07</td><td>否</td><td>否</td><td>否</td></tr>
+        <tr><td>后台异步</td><td>2025.05</td><td>2025.05</td><td>否</td><td>否</td><td>2025.05</td><td>否</td><td>是</td></tr>
+        <tr><td>沙箱执行</td><td>GitHub Actions</td><td>Git Worktrees</td><td>本地 Shell</td><td>本地 Shell</td><td>沙箱</td><td>WebContainers</td><td>云端 VM</td></tr>
+        <tr><td>多模型支持</td><td>GPT/Claude/Gemini</td><td>多模型</td><td>Claude 系列</td><td>豆包/DS/多模型</td><td>OpenAI 系列</td><td>Claude Agent</td><td>自研</td></tr>
+        <tr><td>定价（月）</td><td>$10-$39</td><td>$20</td><td>$20-$200</td><td>免费</td><td>免费(开源)</td><td>$20+</td><td>$20-$500</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>办公智能体功能矩阵</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>功能</th><th>TRAE Work</th><th>M365 Copilot</th><th>Notion AI</th><th>Kimi Work</th><th>MiniMax Agent</th><th>ZCode</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>文档生成</td><td>是</td><td>Word/PPT/Excel</td><td>Notion 页面</td><td>文档/PPT/表格</td><td>PPT</td><td>代码文件</td></tr>
+        <tr><td>多应用集成</td><td>飞书生态</td><td>M365 全家桶</td><td>Slack/GCalendar</td><td>本地应用</td><td>MCP 生态</td><td>IDE 工具</td></tr>
+        <tr><td>Agent 自主执行</td><td>SOLO 模式</td><td>Agent 365</td><td>Custom Agents</td><td>本地 Agent</td><td>长程 Agent</td><td>否</td></tr>
+        <tr><td>定时任务</td><td>Task 工具</td><td>Power Automate</td><td>后台 Agent</td><td>Cron 调度器</td><td>否</td><td>否</td></tr>
+        <tr><td>数据隐私</td><td>企业版</td><td>企业级</td><td>工作区权限</td><td>本地执行</td><td>云端</td><td>本地 API Key</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="s5-2">5.2 技术演进路径总结</h3>
+  <p>通过对 27 款产品的梳理，LLM Agent 产品的技术演进呈现出清晰的四阶段路径：</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph LR
+    A["阶段一<br/>2021-2022<br/>代码补全"] --> B["阶段二<br/>2023<br/>对话式助手"]
+    B --> C["阶段三<br/>2024-2025<br/>Agent 模式"]
+    C --> D["阶段四<br/>2025-2026<br/>多Agent协作"]
+
+    style A fill:#fafaf9,stroke:#b45309,stroke-width:2px,color:#1a1a19
+    style B fill:#fafaf9,stroke:#0d9488,stroke-width:2px,color:#1a1a19
+    style C fill:#fafaf9,stroke:#b45309,stroke-width:2px,color:#1a1a19
+    style D fill:#fafaf9,stroke:#0d9488,stroke-width:2px,color:#1a1a19
+    </div>
+    <figcaption>图 1：LLM Agent 产品技术演进四阶段路径</figcaption>
+  </div>
+
+  <p><strong>阶段一：代码补全（2021&ndash;2022）。</strong>以 GitHub Copilot（2021.06）和 OpenAI Codex API（2021.08）为代表，核心形态是 IDE 内的行内代码补全（Ghost Text）。模型以 GPT-3 微调为主，交互范式为"开发者写注释 -> AI 补全代码"，无工具调用和自主执行能力。</p>
+
+  <p><strong>阶段二：对话式助手（2023）。</strong>以 ChatGPT（2022.11 延续至 2023）和 Claude（2023.03）为代表，核心形态从单行补全扩展为多轮对话。关键技术突破包括 Function Calling（结构化工具调用）、Plugin 生态和上下文窗口扩展（GPT-4 Turbo 128K、Claude 2 100K）。Copilot X 愿景提出全开发生命周期 AI 助手。</p>
+
+  <p><strong>阶段三：Agent 模式（2024&ndash;2025）。</strong>以 Claude Code（2025.02）、Cursor Agent（2024.11）、Copilot Agent Mode（2025.02）、TRAE SOLO（2025.05）为代表，核心突破是 AI 获得自主执行能力——可跨文件读写、执行终端命令、运行测试并迭代修复。沙箱执行（Sandbox）和 Checkpoint 安全网成为标配，模型开始针对 Agent 环境进行强化学习训练。</p>
+
+  <p><strong>阶段四：多智能体协作（2025&ndash;2026）。</strong>以 Cursor 2.0（8 个并行智能体）、Kimi Work（300 个子代理）、TRAE Work（Skills + MCP + Task）、Microsoft 365 Agents SDK（Multi-Agent Orchestration）为代表，多个专业化智能体在隔离环境中并行处理不同子任务，由编排层协调和汇总结果。后台异步执行、定时任务调度和跨平台工具集成成为新常态。</p>
+
+  <h3 id="s5-3">5.3 国际 vs 国内能力差距分析</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>维度</th><th>国际领先产品</th><th>国内对标产品</th><th>差距评估</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>基座模型能力</strong></td><td>GPT-5 系列、Claude 4、Gemini 3.5</td><td>豆包 2.0、DeepSeek V4、Kimi K3、混元 Hy3</td><td>DeepSeek V4 已在开源赛道领先；闭源模型仍有一定差距，但在快速收敛</td></tr>
+        <tr><td><strong>Agent 框架成熟度</strong></td><td>Claude Code 2.0（Hooks/Skills/Checkpoints）、Copilot Agent Mode</td><td>TRAE IDE SOLO、CodeBuddy、Qoder</td><td>国内产品 Agent 模式上线时间仅晚 3&ndash;6 个月，但在工具生态和稳定性上仍有差距</td></tr>
+        <tr><td><strong>多智能体协作</strong></td><td>Cursor 2.0（8 并行）、M365 Agents SDK</td><td>Kimi Work（300 子代理）、TRAE Work</td><td>TRAE Work 和 Kimi Work 在并行规模上已对齐甚至超越，但在企业级编排能力上仍需追赶</td></tr>
+        <tr><td><strong>办公生态集成</strong></td><td>Microsoft 365 Copilot（10 亿用户生态）、Notion AI</td><td>TRAE Work（飞书）、元宝（腾讯生态）</td><td>国际产品在用户基数和企业渗透率上大幅领先，国内产品借助本土生态快速追赶</td></tr>
+        <tr><td><strong>开源生态</strong></td><td>Codex CLI（Apache 2.0）、Open Interpreter</td><td>DeepSeek（MIT）、Kimi K2（Apache 2.0）、MiniMax-01</td><td>国内在开源模型上表现突出（DeepSeek、Kimi K2），但在开源工具链上仍需加强</td></tr>
+        <tr><td><strong>商业化成熟度</strong></td><td>GitHub Copilot（1500 万+用户）、Copilot（$30/用户/月）</td><td>TRAE IDE（免费）、CodeBuddy（免费）</td><td>国际产品已形成成熟的订阅和商业化体系，国内产品仍以免费策略为主</td></tr>
+        <tr><td><strong>非技术用户产品</strong></td><td>Lovable（Vibe Coding）、Bolt.new</td><td>百度秒哒</td><td>秒哒在微信小程序生成上有独特优势，但 Lovable 的 ARR 增速（4 亿美元）远超国内同类</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">关键发现</div>
+    <p><strong>模型层面：</strong>DeepSeek V4（1.6T 参数、MIT 开源）和 Kimi K3（2800 亿参数）的发布表明国内在开源大模型上已具备全球竞争力。DeepSeek 以极低训练成本（V3 仅约 557 万美元）改写了行业对训练效率的认知。</p>
+    <p><strong>产品层面：</strong>国内编程智能体的 Agent 模式上线时间与国际产品差距仅 3&ndash;6 个月，但商业化成熟度和企业级功能仍有 1&ndash;2 年差距。TRAE IDE 以免费策略和豆包/DeepSeek 双引擎在开发者市场快速渗透（600 万注册用户）。</p>
+    <p><strong>办公层面：</strong>Microsoft 365 Copilot 凭借 10 亿级用户基数和企业渗透率占据绝对领先地位。国内 TRAE Work 与飞书的深度集成、Kimi Work 的本地隐私策略是差异化竞争点。</p>
+  </div>
+
+  <h3 id="s5-4">5.4 产品演进时间线可视化</h3>
+  <p>下图展示了 27 款产品从首次发布到 2026 年 7 月的演进时间线，按产品类别和首发时间排列。气泡大小反映产品当前用户规模或市场影响力的相对量级。</p>
+
+  <div class="chart-figure">
+    <figcaption>图 2：LLM Agent 产品演进时间线（2021&ndash;2026）</figcaption>
+    <div id="timeline-chart" style="width:100%;height:520px;"></div>
+    <p class="chart-hint">横轴为时间，纵轴按类别分层。气泡大小反映相对市场影响力。悬停可查看详情。</p>
+  </div>
+</div>
+
+<!-- ===== References ===== -->
+<div class="section" id="refs">
+  <h2 class="section-title">参考文献</h2>
+
+  <h4>通用对话 Agent</h4>
+  <footer>
+    <div class="sources">
+      <ol>
+        <li><span class="src-title">[1] ChatGPT 首发 &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/blog/chatgpt">https://openai.com/blog/chatgpt</a></span></li>
+        <li><span class="src-title">[2] ChatGPT Plugins Beta &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/chatgpt-plugins">https://openai.com/index/chatgpt-plugins</a></span></li>
+        <li><span class="src-title">[3] Function Calling and Other API Updates &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/blog/function-calling-and-other-api-updates">https://openai.com/blog/function-calling-and-other-api-updates</a></span></li>
+        <li><span class="src-title">[4] New Models and Developer Products at DevDay &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/new-models-and-developer-products-announced-at-devday">https://openai.com/index/new-models-and-developer-products-announced-at-devday</a></span></li>
+        <li><span class="src-title">[5] Introducing the GPT Store &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/introducing-the-gpt-store">https://openai.com/index/introducing-the-gpt-store</a></span></li>
+        <li><span class="src-title">[6] Hello GPT-4o &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/hello-gpt-4o">https://openai.com/index/hello-gpt-4o</a></span></li>
+        <li><span class="src-title">[7] OpenAI Model Release Notes</span><span class="src-url"><a href="https://help.openai.com/en/articles/9624314-model-release-notes">https://help.openai.com/en/articles/9624314-model-release-notes</a></span></li>
+        <li><span class="src-title">[8] Introducing o3-mini &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/o3-mini">https://openai.com/index/o3-mini</a></span></li>
+        <li><span class="src-title">[9] Introducing o3 &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/o3">https://openai.com/index/o3</a></span></li>
+        <li><span class="src-title">[10] GPT-4.1 &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/gpt-4-1/">https://openai.com/index/gpt-4-1/</a></span></li>
+        <li><span class="src-title">[11] Claude 2 &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/claude-2">https://www.anthropic.com/news/claude-2</a></span></li>
+        <li><span class="src-title">[12] Claude 3 Family &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/claude-3-family">https://www.anthropic.com/news/claude-3-family</a></span></li>
+        <li><span class="src-title">[13] Claude 3.5 Sonnet &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/claude-3-5-sonnet">https://www.anthropic.com/news/claude-3-5-sonnet</a></span></li>
+        <li><span class="src-title">[14] 3.5 Models and Computer Use &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/3-5-models-and-computer-use">https://www.anthropic.com/news/3-5-models-and-computer-use</a></span></li>
+        <li><span class="src-title">[15] Claude 4 &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/claude-4">https://www.anthropic.com/news/claude-4</a></span></li>
+        <li><span class="src-title">[16] Claude 4 Opus System Card &mdash; Anthropic</span><span class="src-url"><a href="https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf">https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf</a></span></li>
+        <li><span class="src-title">[17] Anthropic Transparency Hub</span><span class="src-url"><a href="https://www.anthropic.com/transparency">https://www.anthropic.com/transparency</a></span></li>
+        <li><span class="src-title">[18] Google Gemini AI &mdash; Google Blog</span><span class="src-url"><a href="https://blog.google/technology/ai/google-gemini-ai/">https://blog.google/technology/ai/google-gemini-ai/</a></span></li>
+        <li><span class="src-title">[19] Gemini 1.5 &mdash; Google Blog</span><span class="src-url"><a href="https://blog.google/technology/gemini/gemini-1-5/">https://blog.google/technology/gemini/gemini-1-5/</a></span></li>
+        <li><span class="src-title">[20] Gemini 1.5 Flash &mdash; Google Blog</span><span class="src-url"><a href="https://blog.google/products/gemini/gemini-15-flash/">https://blog.google/products/gemini/gemini-15-flash/</a></span></li>
+        <li><span class="src-title">[21] Gemini 2.0 Update Dec 2024 &mdash; Google Blog</span><span class="src-url"><a href="https://blog.google/technology/google-deepmind/google-gemini-ai-update-december-2024/">https://blog.google/technology/google-deepmind/google-gemini-ai-update-december-2024/</a></span></li>
+        <li><span class="src-title">[22] Gemini 2.5 Thinking Model &mdash; Google Blog</span><span class="src-url"><a href="https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/">https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/</a></span></li>
+        <li><span class="src-title">[23] Gemini 3 Flash &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/gemini_3_flash">https://aiwiki.ai/wiki/gemini_3_flash</a></span></li>
+        <li><span class="src-title">[24] Gemini 3.5 / Gemini Omni &mdash; 百度百科</span><span class="src-url"><a href="https://m.baike.com/wiki/Gemini/7309807008956743706">https://m.baike.com/wiki/Gemini/7309807008956743706</a></span></li>
+        <li><span class="src-title">[25] 豆包 1.0 首发上线 &mdash; 51CTO 博客</span><span class="src-url"><a href="https://blog.51cto.com/u_16213596/14570150">https://blog.51cto.com/u_16213596/14570150</a></span></li>
+        <li><span class="src-title">[26] 火山方舟 MaaS 平台 &mdash; 百度百科</span><span class="src-url"><a href="https://m.baike.com/wiki/火山引擎/23312793">https://m.baike.com/wiki/火山引擎/23312793</a></span></li>
+        <li><span class="src-title">[27] 豆包大模型正式发布 &mdash; 新华网</span><span class="src-url"><a href="http://www1.xinhuanet.com/tech/20240515/0cbd896c16e14a398c26f4195a360410/c.html">http://www1.xinhuanet.com/tech/20240515/0cbd896c16e14a398c26f4195a360410/c.html</a></span></li>
+        <li><span class="src-title">[28] 豆包大模型 1.5 发布 &mdash; ICViews</span><span class="src-url"><a href="https://www.icviews.cn/semiCommunity/postDetail/8253">https://www.icviews.cn/semiCommunity/postDetail/8253</a></span></li>
+        <li><span class="src-title">[29] 豆包大模型 1.8 &mdash; 什么值得买</span><span class="src-url"><a href="https://post.m.smzdm.com/p/arz2lmwx/">https://post.m.smzdm.com/p/arz2lmwx/</a></span></li>
+        <li><span class="src-title">[30] 豆包大模型 2.0 发布 &mdash; 智能日报</span><span class="src-url"><a href="https://m.pcd.com.cn/laptop/202602/110559.html">https://m.pcd.com.cn/laptop/202602/110559.html</a></span></li>
+        <li><span class="src-title">[31] Kimi 官网</span><span class="src-url"><a href="https://kimi-zh.com/about.html">https://kimi-zh.com/about.html</a></span></li>
+        <li><span class="src-title">[32] Kimi K1.5 &mdash; arXiv:2501.12599</span><span class="src-url"><a href="https://arxiv.org/abs/2501.12599">https://arxiv.org/abs/2501.12599</a></span></li>
+        <li><span class="src-title">[33] Kimi K2 &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/kimi/revisions/4">https://aiwiki.ai/wiki/kimi/revisions/4</a></span></li>
+        <li><span class="src-title">[34] Kimi K2 Blog</span><span class="src-url"><a href="https://kimi-k2.org/blog/23-kimi-k2-6-code-preview">https://kimi-k2.org/blog/23-kimi-k2-6-code-preview</a></span></li>
+        <li><span class="src-title">[35] Kimi K3 &mdash; DataLearner</span><span class="src-url"><a href="https://www.store.datalearner.com/ai-organizations/Moonshot-AI">https://www.store.datalearner.com/ai-organizations/Moonshot-AI</a></span></li>
+        <li><span class="src-title">[36] DeepSeek V2 &mdash; arXiv:2405.04434</span><span class="src-url"><a href="https://arxiv.org/abs/2405.04434">https://arxiv.org/abs/2405.04434</a></span></li>
+        <li><span class="src-title">[37] DeepSeek 官方更新日志</span><span class="src-url"><a href="https://api-docs.deepseek.com/zh-cn/updates/">https://api-docs.deepseek.com/zh-cn/updates/</a></span></li>
+        <li><span class="src-title">[38] DeepSeek V3.2 &mdash; 百度百科</span><span class="src-url"><a href="https://m.baike.com/wiki/DeepSeek%20V3/7463398059143397417">https://m.baike.com/wiki/DeepSeek%20V3/7463398059143397417</a></span></li>
+        <li><span class="src-title">[39] DeepSeek V4 &mdash; IT之家</span><span class="src-url"><a href="https://m.ithome.com/html/942955.htm">https://m.ithome.com/html/942955.htm</a></span></li>
+        <li><span class="src-title">[40] 腾讯元宝正式上线 &mdash; 人民日报</span><span class="src-url"><a href="https://www.peopleapp.com/column/30045109741-500005449473">https://www.peopleapp.com/column/30045109741-500005449473</a></span></li>
+        <li><span class="src-title">[41] 元宝 2.0 &mdash; IT之家</span><span class="src-url"><a href="https://www.ithome.com/0/810/540.htm">https://www.ithome.com/0/810/540.htm</a></span></li>
+        <li><span class="src-title">[42] 元宝接入 DeepSeek-R1 &mdash; CSDN</span><span class="src-url"><a href="https://blog.csdn.net/sd7o95o/article/details/146315016">https://blog.csdn.net/sd7o95o/article/details/146315016</a></span></li>
+        <li><span class="src-title">[43] 混元 HY 2.0 发布 &mdash; 腾讯新闻</span><span class="src-url"><a href="http://news.qq.com/rain/a/20251205A071OV00">http://news.qq.com/rain/a/20251205A071OV00</a></span></li>
+        <li><span class="src-title">[44] 混元 Hy3 preview &mdash; 腾讯官方</span><span class="src-url"><a href="https://www.tencent.com.cn/zh-cn/articles/2202320.html">https://www.tencent.com.cn/zh-cn/articles/2202320.html</a></span></li>
+        <li><span class="src-title">[45] 混元 Hy3 正式发布 &mdash; 南方都市报</span><span class="src-url"><a href="https://www.nfnews.com/content/5385gXm46B.html">https://www.nfnews.com/content/5385gXm46B.html</a></span></li>
+        <li><span class="src-title">[46] MiniMax IPO 招股书</span><span class="src-url"><a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0109/11985589/sehk25122100319.pdf">https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0109/11985589/sehk25122100319.pdf</a></span></li>
+        <li><span class="src-title">[47] MiniMax / 海螺 AI &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/MiniMax">https://aiwiki.ai/wiki/MiniMax</a></span></li>
+        <li><span class="src-title">[48] Hailuo AI &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/hailuo/revisions/3">https://aiwiki.ai/wiki/hailuo/revisions/3</a></span></li>
+        <li><span class="src-title">[49] MiniMax M2 发布 &mdash; MiniMax 开放平台</span><span class="src-url"><a href="https://platform.minimaxi.com/docs/release-notes/models">https://platform.minimaxi.com/docs/release-notes/models</a></span></li>
+      </ol>
+    </div>
+  </footer>
+
+  <h4>编程智能体</h4>
+  <footer>
+    <div class="sources">
+      <ol>
+        <li><span class="src-title">[50] GitHub Copilot: AI Pair Programmer &mdash; GitHub Blog</span><span class="src-url"><a href="https://github.blog/2021-06-29-github-copilot-ai-pair-programmer-new-developer-research/">https://github.blog/2021-06-29-github-copilot-ai-pair-programmer-new-developer-research/</a></span></li>
+        <li><span class="src-title">[51] GitHub Copilot GA &mdash; GitHub Blog</span><span class="src-url"><a href="https://github.blog/2022-06-21-github-copilot-is-generally-available-to-all-developers/">https://github.blog/2022-06-21-github-copilot-is-generally-available-to-all-developers/</a></span></li>
+        <li><span class="src-title">[52] GitHub Copilot X &mdash; GitHub Blog</span><span class="src-url"><a href="https://github.blog/2023-03-22-github-copilot-x-the-ai-powered-developer-experience/">https://github.blog/2023-03-22-github-copilot-x-the-ai-powered-developer-experience/</a></span></li>
+        <li><span class="src-title">[53] Copilot Chat GA &mdash; SiliconAngle</span><span class="src-url"><a href="https://siliconangle.com/2023/12/29/github-copilot-chat-launches-general-availability/">https://siliconangle.com/2023/12/29/github-copilot-chat-launches-general-availability/</a></span></li>
+        <li><span class="src-title">[54] Copilot Agent Mode Stable &mdash; GitHub Blog Changelog</span><span class="src-url"><a href="https://github.blog/changelog/2025-02-24-copilot-agent-mode-in-vs-code-stable/">https://github.blog/changelog/2025-02-24-copilot-agent-mode-in-vs-code-stable/</a></span></li>
+        <li><span class="src-title">[55] Meet the New Coding Agent &mdash; GitHub Blog</span><span class="src-url"><a href="https://github.blog/2025-05-20-github-copilot-meet-the-new-coding-agent/">https://github.blog/2025-05-20-github-copilot-meet-the-new-coding-agent/</a></span></li>
+        <li><span class="src-title">[56] GitHub Copilot AI Adoption &mdash; IdeaPlan</span><span class="src-url"><a href="https://www.ideaplan.io/case-studies/github-copilot-ai-adoption">https://www.ideaplan.io/case-studies/github-copilot-ai-adoption</a></span></li>
+        <li><span class="src-title">[57] Anysphere / Cursor &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/anysphere">https://aiwiki.ai/wiki/anysphere</a></span></li>
+        <li><span class="src-title">[58] Cursor Changelog 0.43 &mdash; Cursor</span><span class="src-url"><a href="https://cursor.com/changelog/0-43-x">https://cursor.com/changelog/0-43-x</a></span></li>
+        <li><span class="src-title">[59] Cursor Changelog 2.0 &mdash; Cursor</span><span class="src-url"><a href="https://cursor.com/changelog/2-0">https://cursor.com/changelog/2-0</a></span></li>
+        <li><span class="src-title">[60] Claude 3.7 Sonnet &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/claude-3-7-sonnet">https://www.anthropic.com/news/claude-3-7-sonnet</a></span></li>
+        <li><span class="src-title">[61] Claude Code on Team and Enterprise &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/claude-code-on-team-and-enterprise">https://www.anthropic.com/news/claude-code-on-team-and-enterprise</a></span></li>
+        <li><span class="src-title">[62] Enabling Claude Code to Work More Autonomously &mdash; Anthropic Blog</span><span class="src-url"><a href="https://www.anthropic.com/news/enabling-claude-code-to-work-more-autonomously">https://www.anthropic.com/news/enabling-claude-code-to-work-more-autonomously</a></span></li>
+        <li><span class="src-title">[63] Claude Code History &mdash; Build with Claude Code</span><span class="src-url"><a href="https://build-with-claude-code.flagship.cc/reference/claude/history">https://build-with-claude-code.flagship.cc/reference/claude/history</a></span></li>
+        <li><span class="src-title">[64] Claude Code Analytics API &mdash; Anthropic Console</span><span class="src-url"><a href="https://console.anthropic.com/docs/en/release-notes/overview">https://console.anthropic.com/docs/en/release-notes/overview</a></span></li>
+        <li><span class="src-title">[65] TRAE IDE 更新 &mdash; TRAE Docs</span><span class="src-url"><a href="https://docs.trae.ai/ide/changelog?_lang=en">https://docs.trae.ai/ide/changelog?_lang=en</a></span></li>
+        <li><span class="src-title">[66] TRAE v2.0 SOLO 模式 &mdash; CSDN</span><span class="src-url"><a href="https://blog.csdn.net/youngerwang/article/details/155101475">https://blog.csdn.net/youngerwang/article/details/155101475</a></span></li>
+        <li><span class="src-title">[67] TRAE Agent 2.0 架构 &mdash; Wesee Club</span><span class="src-url"><a href="https://wesee.club/usr/uploads/2025/11/3433991863.pdf">https://wesee.club/usr/uploads/2025/11/3433991863.pdf</a></span></li>
+        <li><span class="src-title">[68] TRAE SOLO 中国版 &mdash; 掘金</span><span class="src-url"><a href="https://juejin.cn/post/7584730308751851570">https://juejin.cn/post/7584730308751851570</a></span></li>
+        <li><span class="src-title">[69] OpenAI Codex API &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/blog/openai-codex/">https://openai.com/blog/openai-codex/</a></span></li>
+        <li><span class="src-title">[70] Introducing Codex &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/introducing-codex/">https://openai.com/index/introducing-codex/</a></span></li>
+        <li><span class="src-title">[71] Introducing o3 and o4-mini &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/introducing-o3-and-o4-mini/">https://openai.com/index/introducing-o3-and-o4-mini/</a></span></li>
+        <li><span class="src-title">[72] Upgrades to Codex &mdash; OpenAI Blog</span><span class="src-url"><a href="https://openai.com/index/introducing-upgrades-to-codex/">https://openai.com/index/introducing-upgrades-to-codex/</a></span></li>
+        <li><span class="src-title">[73] Bolt.new &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/bolt_new">https://aiwiki.ai/wiki/bolt_new</a></span></li>
+        <li><span class="src-title">[74] Bolt.new Research &mdash; OpenAI Tools Hub</span><span class="src-url"><a href="https://www.openaitoolshub.org/ai-product-research/bolt-new">https://www.openaitoolshub.org/ai-product-research/bolt-new</a></span></li>
+        <li><span class="src-title">[75] Bolt.new Release Notes</span><span class="src-url"><a href="https://support.bolt.new/release-notes">https://support.bolt.new/release-notes</a></span></li>
+        <li><span class="src-title">[76] GPT Engineer &mdash; GitHub</span><span class="src-url"><a href="https://github.com/gpt-engineer-org/gpt-engineer">https://github.com/gpt-engineer-org/gpt-engineer</a></span></li>
+        <li><span class="src-title">[77] Lovable &mdash; Lovable</span><span class="src-url"><a href="https://lovable.dev/gpt-engineer">https://lovable.dev/gpt-engineer</a></span></li>
+        <li><span class="src-title">[78] Lovable ARR Milestone &mdash; Lovable Blog</span><span class="src-url"><a href="https://lovable.dev/blog/2025-01-29-zero-to-10m-arr-in-2-months">https://lovable.dev/blog/2025-01-29-zero-to-10m-arr-in-2-months</a></span></li>
+        <li><span class="src-title">[79] Lovable GTM &mdash; nrich.io</span><span class="src-url"><a href="https://nrich.io/challenger-brand-gtm-library/lovable">https://nrich.io/challenger-brand-gtm-library/lovable</a></span></li>
+        <li><span class="src-title">[80] Windsurf Launch &mdash; Windsurf Blog</span><span class="src-url"><a href="https://windsurf.com/blog/windsurf-launch">https://windsurf.com/blog/windsurf-launch</a></span></li>
+        <li><span class="src-title">[81] Windsurf / Cognition Labs &mdash; Hivebook Wiki</span><span class="src-url"><a href="https://hivebook.wiki/wiki/windsurf-cognition-s-ai-native-code-editor-with-cascade-agent">https://hivebook.wiki/wiki/windsurf-cognition-s-ai-native-code-editor-with-cascade-agent</a></span></li>
+        <li><span class="src-title">[82] Introducing Devin &mdash; Cognition AI Blog</span><span class="src-url"><a href="https://www.cognition.ai/blog/introducing-devin">https://www.cognition.ai/blog/introducing-devin</a></span></li>
+        <li><span class="src-title">[83] Devin 2.0 &mdash; SiliconAngle</span><span class="src-url"><a href="https://siliconangle.com/2025/04/03/cognition-ai-launches-revamped-coding-assistant-devin-2-0-much-lower-starting-price/">https://siliconangle.com/2025/04/03/cognition-ai-launches-revamped-coding-assistant-devin-2-0-much-lower-starting-price/</a></span></li>
+        <li><span class="src-title">[84] Amazon Q Developer Inline Chat &mdash; AWS Blog</span><span class="src-url"><a href="https://aws.amazon.com/blogs/devops/amazon-q-developer-inline-chat/">https://aws.amazon.com/blogs/devops/amazon-q-developer-inline-chat/</a></span></li>
+        <li><span class="src-title">[85] Q Developer Agent Capabilities &mdash; AWS Blog</span><span class="src-url"><a href="https://aws.amazon.com/blogs/aws/new-amazon-q-developer-agent-capabilities-include-generating-documentation-code-reviews-and-unit-tests/">https://aws.amazon.com/blogs/aws/new-amazon-q-developer-agent-capabilities-include-generating-documentation-code-reviews-and-unit-tests/</a></span></li>
+        <li><span class="src-title">[86] Amazon Q Developer CLI Custom Agents &mdash; AWS Blog</span><span class="src-url"><a href="https://aws.amazon.com/fr/about-aws/whats-new/2025/07/amazon-q-developer-cli-custom-agents/">https://aws.amazon.com/fr/about-aws/whats-new/2025/07/amazon-q-developer-cli-custom-agents/</a></span></li>
+        <li><span class="src-title">[87] CodeBuddy 发布 &mdash; DoNews</span><span class="src-url"><a href="https://www.donews.com/news/detail/4/6453537.html">https://www.donews.com/news/detail/4/6453537.html</a></span></li>
+        <li><span class="src-title">[88] CodeBuddy IDE + CLI &mdash; CSDN</span><span class="src-url"><a href="https://blog.csdn.net/csdnnews/article/details/151369645">https://blog.csdn.net/csdnnews/article/details/151369645</a></span></li>
+        <li><span class="src-title">[89] CodeBuddy Release Notes &mdash; CodeBuddy Docs</span><span class="src-url"><a href="https://copilot.tencent.com/docs/ide/release-notes/release-notes">https://copilot.tencent.com/docs/ide/release-notes/release-notes</a></span></li>
+        <li><span class="src-title">[90] 通义灵码发布 &mdash; 阿里云开发者</span><span class="src-url"><a href="https://developer.aliyun.com/article/1570633">https://developer.aliyun.com/article/1570633</a></span></li>
+        <li><span class="src-title">[91] 通义灵码 2.0 / Qoder &mdash; 什么值得买</span><span class="src-url"><a href="https://post.m.smzdm.com/p/ak844o38/">https://post.m.smzdm.com/p/ak844o38/</a></span></li>
+        <li><span class="src-title">[92] Qoder CN v1.0.0 &mdash; 阿里云帮助中心</span><span class="src-url"><a href="https://help.aliyun.com/zh/lingma/product-overview/dynamics-and-announcements">https://help.aliyun.com/zh/lingma/product-overview/dynamics-and-announcements</a></span></li>
+        <li><span class="src-title">[93] 百度秒哒首发 &mdash; 新华网</span><span class="src-url"><a href="https://www.xinhuanet.com/tech/20241112/041eaddb008049fdb7a9b93d7713c4f1/c.html">https://www.xinhuanet.com/tech/20241112/041eaddb008049fdb7a9b93d7713c4f1/c.html</a></span></li>
+        <li><span class="src-title">[94] 秒哒 2.0 发布 &mdash; 搜狐</span><span class="src-url"><a href="https://m.sohu.com/a/957612252_122543251/">https://m.sohu.com/a/957612252_122543251/</a></span></li>
+        <li><span class="src-title">[95] 秒哒 MeDo 海外版 &mdash; AI Product Hub</span><span class="src-url"><a href="https://aiproducthub.cn/sites/miaoda.html">https://aiproducthub.cn/sites/miaoda.html</a></span></li>
+        <li><span class="src-title">[96] 秒哒微信小程序 &mdash; 秒哒社区</span><span class="src-url"><a href="https://www.miaoda.cn/community/questions/10010000000001538">https://www.miaoda.cn/community/questions/10010000000001538</a></span></li>
+      </ol>
+    </div>
+  </footer>
+
+  <h4>办公智能体</h4>
+  <footer>
+    <div class="sources">
+      <ol>
+        <li><span class="src-title">[97] TRAE / TRAE Work &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/trae">https://aiwiki.ai/wiki/trae</a></span></li>
+        <li><span class="src-title">[98] TRAE SOLO GA &mdash; TRAE Blog</span><span class="src-url"><a href="https://www.trae.ai/blog/product_solo_1112">https://www.trae.ai/blog/product_solo_1112</a></span></li>
+        <li><span class="src-title">[99] TRAE 年度报告 &mdash; 36Kr</span><span class="src-url"><a href="https://eu.36kr.com/zh/p/3887715461003777">https://eu.36kr.com/zh/p/3887715461003777</a></span></li>
+        <li><span class="src-title">[100] TRAE Work 产品 &mdash; AI Product Hub</span><span class="src-url"><a href="https://aiproducthub.cn/sites/trae-work.html">https://aiproducthub.cn/sites/trae-work.html</a></span></li>
+        <li><span class="src-title">[101] TRAE Work 飞书集成 &mdash; TRAE Forum</span><span class="src-url"><a href="https://forum.trae.cn/t/topic/17114">https://forum.trae.cn/t/topic/17114</a></span></li>
+        <li><span class="src-title">[102] TRAE Work 品牌升级 &mdash; CSDN</span><span class="src-url"><a href="https://blog.csdn.net/weixin_73092597/article/details/161846385">https://blog.csdn.net/weixin_73092597/article/details/161846385</a></span></li>
+        <li><span class="src-title">[103] Microsoft 365 Copilot &mdash; AI Wiki</span><span class="src-url"><a href="https://aiwiki.ai/wiki/microsoft_365_copilot/revisions/5">https://aiwiki.ai/wiki/microsoft_365_copilot/revisions/5</a></span></li>
+        <li><span class="src-title">[104] Copilot Wave 2 &mdash; Microsoft 365 Blog</span><span class="src-url"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2024/09/16/microsoft-365-copilot-wave-2-pages-python-in-excel-and-agents/">https://www.microsoft.com/en-us/microsoft-365/blog/2024/09/16/microsoft-365-copilot-wave-2-pages-python-in-excel-and-agents/</a></span></li>
+        <li><span class="src-title">[105] Copilot Tuning, Multi-Agent Orchestration &mdash; Microsoft 365 Blog</span><span class="src-url"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2025/05/19/introducing-microsoft-365-copilot-tuning-multi-agent-orchestration-and-more-from-microsoft-build-2025/">https://www.microsoft.com/en-us/microsoft-365/blog/2025/05/19/introducing-microsoft-365-copilot-tuning-multi-agent-orchestration-and-more-from-microsoft-build-2025/</a></span></li>
+        <li><span class="src-title">[106] Ignite 2025: Copilot and Agents &mdash; Microsoft 365 Blog</span><span class="src-url"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2025/11/18/microsoft-ignite-2025-copilot-and-agents-built-to-power-the-frontier-firm/">https://www.microsoft.com/en-us/microsoft-365/blog/2025/11/18/microsoft-ignite-2025-copilot-and-agents-built-to-power-the-frontier-firm/</a></span></li>
+        <li><span class="src-title">[107] Powering Frontier Transformation with Copilot and Agents &mdash; Microsoft 365 Blog</span><span class="src-url"><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2026/03/09/powering-frontier-transformation-with-copilot-and-agents/">https://www.microsoft.com/en-us/microsoft-365/blog/2026/03/09/powering-frontier-transformation-with-copilot-and-agents/</a></span></li>
+        <li><span class="src-title">[108] Behind the Scenes: Notion AI &mdash; Notion Blog</span><span class="src-url"><a href="https://www.notion.com/blog/behind-the-scenes-notion-ai">https://www.notion.com/blog/behind-the-scenes-notion-ai</a></span></li>
+        <li><span class="src-title">[109] Introducing Q&A &mdash; Notion Blog</span><span class="src-url"><a href="https://www.notion.com/blog/introducing-q-and-a">https://www.notion.com/blog/introducing-q-and-a</a></span></li>
+        <li><span class="src-title">[110] Notion AI Agent Overview 2023-2026</span><span class="src-url"><a href="https://app-tatsujin.com/notion-ai-agent-overview-2023-2026-updates/">https://app-tatsujin.com/notion-ai-agent-overview-2023-2026-updates/</a></span></li>
+        <li><span class="src-title">[111] Custom Agents Community Launch Guide &mdash; Notion</span><span class="src-url"><a href="https://notion.notion.site/Custom-Agents-Community-Launch-Guide-2b1efdeead0580fd980fcb80fb9d1c7e">https://notion.notion.site/Custom-Agents-Community-Launch-Guide-2b1efdeead0580fd980fcb80fb9d1c7e</a></span></li>
+        <li><span class="src-title">[112] Notion Pulls Gmail Client as AI Agents Automate Inboxes &mdash; NextGen Tech Insider</span><span class="src-url"><a href="https://www.thenextgentechinsider.com/posts/notion-pulls-gmail-client-as-ai-agents-automate-inboxes">https://www.thenextgentechinsider.com/posts/notion-pulls-gmail-client-as-ai-agents-automate-inboxes</a></span></li>
+        <li><span class="src-title">[113] Kimi Agent Overview &mdash; Kimi Help</span><span class="src-url"><a href="https://www.kimi.com/zh-cn/help/agent/agent-overview">https://www.kimi.com/zh-cn/help/agent/agent-overview</a></span></li>
+        <li><span class="src-title">[114] Kimi K2.6 Release &mdash; Kimi K2 Blog</span><span class="src-url"><a href="https://kimi-k2.org/zh/blog/24-kimi-k2-6-release">https://kimi-k2.org/zh/blog/24-kimi-k2-6-release</a></span></li>
+        <li><span class="src-title">[115] Kimi Work 发布 &mdash; Biyapay</span><span class="src-url"><a href="https://news.biyapay.com/news/analysis/4102?topicType=2">https://news.biyapay.com/news/analysis/4102?topicType=2</a></span></li>
+        <li><span class="src-title">[116] Kimi K2.7 Code &mdash; 网易</span><span class="src-url"><a href="http://m.163.com/dy/article/L0MKGNEB0550ANUU.html">http://m.163.com/dy/article/L0MKGNEB0550ANUU.html</a></span></li>
+        <li><span class="src-title">[117] MiniMax abab-video-1 &mdash; 掘金</span><span class="src-url"><a href="https://juejin.cn/post/7451789046274785330">https://juejin.cn/post/7451789046274785330</a></span></li>
+        <li><span class="src-title">[118] 海螺 AI 平台 &mdash; 公课网</span><span class="src-url"><a href="https://gongke.net/tools/hailuoai-video">https://gongke.net/tools/hailuoai-video</a></span></li>
+        <li><span class="src-title">[119] MiniMax Agent 超级智能体 &mdash; 太平洋电脑网</span><span class="src-url"><a href="https://g.pconline.com.cn/ai/product/368.html">https://g.pconline.com.cn/ai/product/368.html</a></span></li>
+        <li><span class="src-title">[120] MiniMax M2 开源模型 &mdash; 腾讯新闻</span><span class="src-url"><a href="https://view.inews.qq.com/a/20251030A02GZF00">https://view.inews.qq.com/a/20251030A02GZF00</a></span></li>
+        <li><span class="src-title">[121] ZCode 首次发布 &mdash; IT之家</span><span class="src-url"><a href="https://www.ithome.com/0/908/179.htm">https://www.ithome.com/0/908/179.htm</a></span></li>
+      </ol>
+    </div>
+  </footer>
+</div>
+
+</div><!-- end .container -->
+
+<!-- ===== ECharts: Product Evolution Timeline ===== -->
+<script>
+(function() {
+  var chartDom = document.getElementById('timeline-chart');
+  if (!chartDom) return;
+  var myChart = echarts.init(chartDom);
+
+  // Category assignments: 0=通用对话, 1=编程智能体, 2=办公智能体
+  var categories = [
+    {name: '通用对话 Agent', itemStyle: {color: '#b45309'}},
+    {name: '编程智能体', itemStyle: {color: '#0d9488'}},
+    {name: '办公智能体', itemStyle: {color: '#6366f1'}}
+  ];
+
+  // [name, startYear, endYear, category, symbolSize]
+  var data = [
+    ['ChatGPT', 2022.91, 2026.55, 0, 45],
+    ['Claude', 2023.17, 2026.13, 0, 38],
+    ['Gemini', 2023.93, 2026.39, 0, 38],
+    ['豆包', 2023.58, 2026.55, 0, 32],
+    ['Kimi', 2023.75, 2026.55, 0, 30],
+    ['DeepSeek', 2024.01, 2026.30, 0, 35],
+    ['元宝', 2024.41, 2026.52, 0, 25],
+    ['MiniMax', 2023.33, 2026.08, 0, 28],
+    ['GitHub Copilot', 2021.46, 2026.01, 1, 50],
+    ['Cursor', 2023.50, 2026.37, 1, 35],
+    ['Claude Code', 2025.08, 2026.37, 1, 28],
+    ['TRAE IDE', 2025.05, 2025.92, 1, 25],
+    ['Codex CLI', 2021.62, 2026.26, 1, 22],
+    ['Bolt.new', 2024.76, 2026.26, 1, 25],
+    ['Lovable', 2023.50, 2025.75, 1, 22],
+    ['Windsurf', 2022.00, 2026.26, 1, 25],
+    ['Devin', 2024.19, 2026.26, 1, 28],
+    ['Amazon Q Dev', 2022.50, 2025.92, 1, 25],
+    ['CodeBuddy', 2024.08, 2026.37, 1, 18],
+    ['通义灵码/Qoder', 2023.77, 2026.39, 1, 22],
+    ['百度秒哒', 2024.86, 2025.92, 1, 20],
+    ['TRAE Work', 2026.17, 2026.46, 2, 30],
+    ['M365 Copilot', 2023.17, 2026.26, 2, 45],
+    ['Notion AI', 2022.92, 2026.35, 2, 28],
+    ['Kimi Work', 2026.33, 2026.46, 2, 22],
+    ['MiniMax Agent', 2025.46, 2025.83, 2, 20],
+    ['ZCode', 2025.97, 2025.97, 2, 15]
+  ];
+
+  var option = {
+    tooltip: {
+      trigger: 'item',
+      formatter: function(p) {
+        var d = p.data;
+        var startYear = Math.floor(d[1]);
+        var startMonth = Math.round((d[1] - startYear) * 12) + 1;
+        var endYear = Math.floor(d[2]);
+        var endMonth = Math.round((d[2] - endYear) * 12) + 1;
+        if (d[1] === d[2]) {
+          return '<strong>' + d[0] + '</strong><br/>' + startYear + '.' + (startMonth < 10 ? '0' : '') + startMonth + ' 首发';
+        }
+        return '<strong>' + d[0] + '</strong><br/>首发: ' + startYear + '.' + (startMonth < 10 ? '0' : '') + startMonth + '<br/>最新: ' + endYear + '.' + (endMonth < 10 ? '0' : '') + endMonth;
+      }
+    },
+    legend: {
+      data: categories.map(function(c) { return c.name; }),
+      bottom: 0,
+      textStyle: {fontFamily: 'WorkSans', fontSize: 12, color: '#6b6b66'}
+    },
+    grid: {
+      left: '3%', right: '4%', top: '3%', bottom: '12%', containLabel: true
+    },
+    xAxis: {
+      type: 'value',
+      name: '年份',
+      nameTextStyle: {fontFamily: 'WorkSans', fontSize: 12, color: '#6b6b66'},
+      min: 2021,
+      max: 2027,
+      interval: 1,
+      axisLabel: {
+        fontFamily: 'JetBrainsMono',
+        fontSize: 11,
+        color: '#6b6b66',
+        formatter: function(v) { return v.toString(); }
+      },
+      axisLine: {lineStyle: {color: '#d4d4cf'}},
+      splitLine: {lineStyle: {color: '#f0efed'}}
+    },
+    yAxis: {
+      type: 'category',
+      data: (function() {
+        var names = data.map(function(d) { return d[0]; });
+        names.sort(function(a, b) {
+          var da = data.find(function(d) { return d[0] === a; });
+          var db = data.find(function(d) { return d[0] === b; });
+          if (da[3] !== db[3]) return da[3] - db[3];
+          return da[1] - db[1];
+        });
+        return names;
+      })(),
+      axisLabel: {
+        fontFamily: 'WorkSans',
+        fontSize: 11,
+        color: '#1a1a19'
+      },
+      axisLine: {lineStyle: {color: '#d4d4cf'}},
+      splitLine: {show: false}
+    },
+    series: [{
+      type: 'custom',
+      renderItem: function(params, api) {
+        var categoryIndex = api.value(3);
+        var start = api.coord([api.value(1), api.value(4) + 0.5]);
+        var end = api.coord([api.value(2), api.value(4) + 0.5]);
+        var height = api.size([0, 1])[1] * 0.5;
+        var barShape = echarts.graphic.clipRectByRect({
+          x: start[0],
+          y: start[1] - height / 2,
+          width: end[0] - start[0],
+          height: height
+        }, {
+          x: params.coordSys.x,
+          y: params.coordSys.y,
+          width: params.coordSys.width,
+          height: params.coordSys.height
+        });
+        return barShape && {
+          type: 'rect',
+          transition: ['shape'],
+          shape: barShape,
+          style: {
+            fill: categories[categoryIndex].itemStyle.color,
+            opacity: 0.75
+          },
+          emphasis: {style: {opacity: 1}}
+        };
+      },
+      dimensions: ['name', 'start', 'end', 'category', 'index'],
+      encode: {
+        x: [1, 2],
+        y: 4
+      },
+      data: data.map(function(d, i) {
+        return {value: [d[1], d[2], d[3], i], name: d[0]};
+      })
+    }]
+  };
+
+  myChart.setOption(option);
+  window.addEventListener('resize', function() { myChart.resize(); });
+})();
+</script>
+
+</body>
+</html>
