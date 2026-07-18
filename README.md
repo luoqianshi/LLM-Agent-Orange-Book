@@ -2,17 +2,21 @@
   <strong style="font-size:1.8em;font-family:Georgia,serif;">LLM Agent Orange Book</strong>
 </p>
 <p align="center">
-  <em>系统收集整理关于大语言模型智能体的定义、框架、研究问题与前沿方向</em>
+  <em>系统收集整理关于大语言模型智能体的学术研究与产品演进</em>
 </p>
 
 ---
 
 ## 关于本项目
 
-LLM Agent Orange Book 是一个开放的研究资料集合，汇集 CCF 推荐会议和期刊中关于 LLM-based Agent 的核心研究文献，按主题系统分类，为研究者提供结构化的知识导航与前沿洞察。
+LLM Agent Orange Book 是一个开放的研究资料集合，包含两大主线：
+
+1. **学术综述** — 汇集 CCF 推荐会议和期刊中关于 LLM-based Agent 的核心研究文献
+2. **产品调研** — 系统追踪主流 LLM Agent 产品的功能演进与技术路线
 
 - 时间范围：2021-2026
-- 文献来源：CCF A/B 类顶刊顶会（NeurIPS, ICML, ICLR, ACL, AAAI, EMNLP, CIKM, ACM Computing Surveys 等）
+- 覆盖产品：27 款（通用对话、编程智能体、办公智能体）
+- 文献来源：CCF A/B 类顶刊顶会 + 各公司官方发布
 - 内容形式：交互式 HTML 报告 + Markdown 文档
 - 持续更新
 
@@ -21,6 +25,15 @@ LLM Agent Orange Book 是一个开放的研究资料集合，汇集 CCF 推荐�
 | # | 标题 | 日期 | HTML | Markdown |
 |---|------|------|------|----------|
 | 01 | 基于大语言模型的智能体：定义、框架与研究前沿综述（2021-2026） | 2026.07 | [阅读](surveys/llm-agent-survey/llm-agent-survey.html) | [Markdown](docs/survey-01-llm-agent-2021-2026.md) |
+| 02 | LLM Agent 产品演进调研：从对话助手到智能体平台（2021-2026） | 2026.07 | [阅读](surveys/llm-agent-products-2021-2026/llm-agent-products.html) | [Markdown](docs/survey-02-llm-agent-products-2021-2026.md) |
+
+## 产品覆盖
+
+| 类别 | 数量 | 代表产品 |
+|------|------|----------|
+| 通用对话 Agent | 8 | ChatGPT、Claude、Gemini、豆包、Kimi、DeepSeek、元宝、MiniMax |
+| 编程智能体 | 13 | GitHub Copilot、Cursor、Claude Code、TRAE IDE、Codex、Bolt.new、Lovable、Windsurf、Devin、Amazon Q、CodeBuddy、Qoder、百度秒哒 |
+| 办公智能体 | 6 | TRAE WORK、Microsoft 365 Copilot、Notion AI、Kimi Work、MiniMax Agent、ZCode |
 
 ## 研究方向
 
@@ -33,15 +46,19 @@ LLM Agent Orange Book 是一个开放的研究资料集合，汇集 CCF 推荐�
 
 ```
 .
-├── index.html                          # 首页集合页面
+├── index.html                                          # 首页集合页面
+├── favicon.svg                                         # 网站图标
 ├── docs/
-│   ├── Design.md                       # UI/UX 设计系统文档
-│   └── survey-01-llm-agent-2021-2026.md
+│   ├── Design.md                                       # UI/UX 设计系统文档
+│   ├── survey-01-llm-agent-2021-2026.md               # 学术综述 Markdown
+│   └── survey-02-llm-agent-products-2021-2026.md       # 产品调研 Markdown
 ├── surveys/
-│   └── llm-agent-survey/
-│       ├── llm-agent-survey.html       # 交互式调研报告
-│       ├── _shared/fonts/              # 字体资源
-│       └── assets/charts.js            # 图表数据
+│   ├── llm-agent-survey/
+│   │   ├── llm-agent-survey.html                       # 学术综述 HTML
+│   │   ├── _shared/fonts/                              # 字体资源
+│   │   └── assets/charts.js                            # 图表数据
+│   └── llm-agent-products-2021-2026/
+│       └── llm-agent-products.html                     # 产品调研 HTML
 └── README.md
 ```
 
